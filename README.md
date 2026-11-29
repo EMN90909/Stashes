@@ -1,10 +1,11 @@
-# Noqeri Public Registry
+# Nodules Registry 0.1.5.2
 
-This repository is the public, read-only Global Package Index and Distribution Hub for Noqeri nodules.
+This repository is the public Nodules package index and distribution hub for Noqeri libraries.
 
 ## Contract
 
-- Anonymous GET and HEAD only; there are no publish or mutation endpoints.
+- The native server is written in Noqeri under `src/`; no Go or JavaScript server is part of the production path.
+- Anonymous GET and HEAD are served by the public deployment; authenticated publish is handled by the private Nodules adapter.
 - registry/index.json is the committed catalog. Only releases with verified sha256 integrity and safe .ndl paths are loaded.
 - .ndl is a deterministic gzip-compressed tar archive containing package.noqeri, .noqeri source, docs, and tests.
 - /v1/search, package metadata, versions, advisory metadata, and archive downloads are available to SDK and CLI clients.
@@ -14,8 +15,12 @@ The private Supabase registry is the publishing, token, scanning, approval, take
 
 ## Run locally
 
-    go test ./...
-    go run ./cmd/registry -root . -listen :8080
+    noqeri check src/nodules_registry.noqeri
+    noqeri check src/nodules_server.noqeri
+    noqeri check tests/nodules_registry.noqeri
 
-No GitHub Actions are included.
+The server's storage contracts are explicit Noqeri externs. Deploy with the
+environment in `deploy/nodules.env.example`, Redis for metadata acceleration,
+and an immutable CDN/object-store origin for `.ndl` archives. SQL migrations
+under `migrations/` are the database contract.
 

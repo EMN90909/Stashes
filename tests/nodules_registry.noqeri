@@ -1,0 +1,13 @@
+import "../src/nodules_registry.noqeri"
+
+function main(): int {
+    let goodName: [u8; 6] = [110 as u8,111 as u8,100 as u8,117 as u8,108 as u8,101 as u8]
+    let badName: [u8; 5] = [45 as u8,110 as u8,111 as u8,100 as u8,101 as u8]
+    let goodVersion: [u8; 5] = [48 as u8,46 as u8,49 as u8,46 as u8,48 as u8]
+    if !nodules_identity_valid(slice(goodName)) { return 1 }
+    if nodules_identity_valid(slice(badName)) { return 2 }
+    if !nodules_version_valid(slice(goodVersion)) { return 3 }
+    if nodules_route("/v1/index") != 3 { return 4 }
+    if nodules_route("/v1/publish") != 5 { return 5 }
+    return 0
+}

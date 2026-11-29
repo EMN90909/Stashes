@@ -1,14 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noqeri Registry</title>
 <style>body{font:16px system-ui;background:#101317;color:#eef2f6;max-width:960px;margin:0 auto;padding:32px}a{color:#73d0ff}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #3b4652;background:#171d24;color:inherit}button{cursor:pointer}.card{padding:18px;margin:12px 0;background:#171d24;border:1px solid #27313c;border-radius:12px}.meta{color:#a8b4c0;font-size:.92rem}code{color:#ffc978}</style></head>
-<body><h1>Noqeri Registry</h1><p class="meta">The public, read-only Global Package Index for .ndl Noqeri nodules.</p>
-<form id="search"><input id="q" placeholder="Search packages" maxlength="128"><button>Search</button></form><main id="results"></main>
-<script>
-const results=document.querySelector('#results'), form=document.querySelector('#search'), q=document.querySelector('#q');
-function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(items){results.innerHTML=items.map(p=>'<article class="card"><h2>'+esc(p.namespace)+'/'+esc(p.name)+'</h2><p>'+esc(p.description)+'</p><p class="meta">'+(p.versions||[]).map(v=>'<code>'+esc(v.version)+'</code> · '+esc(v.downloads)+' downloads · <a href="'+esc(v.download)+'">.ndl</a>').join('<br>')+'</p></article>').join('')||'<p>No packages found.</p>'}
-async function load(url='/v1/packages'){const r=await fetch(url);if(!r.ok)throw Error('catalog unavailable');const d=await r.json();render(d.packages||[])}
-form.addEventListener('submit',async e=>{e.preventDefault();try{await load('/v1/search?q='+encodeURIComponent(q.value))}catch(err){results.textContent=err.message}});
-load().catch(err=>results.textContent=err.message);
-</script></body></html>
+<body><h1>Nodules</h1><p class="meta">The Noqeri 0.1.5.2 package index for deterministic <code>.ndl</code> libraries.</p>
+<p><a href="/v1/index">Open package index JSON</a></p><p><a href="/health">Service health</a></p>
+<main><article class="card"><h2>Native server</h2><p>This service is compiled from Noqeri source. Package metadata is authoritative in PostgreSQL/Supabase; Redis accelerates catalog reads and the CDN serves immutable archives.</p></article></main></body></html>
 

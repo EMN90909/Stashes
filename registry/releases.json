@@ -1,5 +1,7 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "protocol": "nodules-v1",
+  "toolchainVersion": "0.1.5.2",
   "releases": [
     {
       "package": "noqeri/cli",

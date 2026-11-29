@@ -1,5 +1,6 @@
 {
-  "protocol": "v1",
+  "protocol": "nodules-v1",
+  "toolchainVersion": "0.1.5.2",
   "packageFormat": "ndl-1",
   "archiveExtension": ".ndl",
   "generatedAt": "2026-11-23T00:00:00Z",

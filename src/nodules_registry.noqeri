@@ -1,0 +1,77 @@
+// Nodules Registry core for Noqeri 0.1.5.2.
+//
+// This file contains the package identity, version, archive and route rules
+// used by the native Nodules server. Network, durable storage and cache calls
+// are explicit host contracts; the registry policy itself is Noqeri code.
+module nodules.registry
+
+record NoduleRelease {
+    namespace: string
+    name: string
+    version: string
+    archive: string
+    entry: string
+    yanked: bool
+}
+
+export function nodules_protocol(): string { return "nodules-v1" }
+export function nodules_package_format(): string { return "ndl-1" }
+export function nodules_archive_extension(): string { return ".ndl" }
+export function nodules_toolchain_version(): string { return "0.1.5.2" }
+
+function ascii_digit(value: u8): bool { return value >= 48 as u8 && value <= 57 as u8 }
+function ascii_lower(value: u8): bool { return value >= 97 as u8 && value <= 122 as u8 }
+function ascii_hyphen(value: u8): bool { return value == 45 as u8 }
+
+export function nodules_identity_valid(value: []u8): bool {
+    if len(value) == 0 as usize || len(value) > 64 as usize { return false }
+    let index: usize = 0 as usize
+    while index < len(value) {
+        let c: u8 = value[index]
+        if index == 0 as usize && !ascii_lower(c) && !ascii_digit(c) { return false }
+        if !ascii_lower(c) && !ascii_digit(c) && !ascii_hyphen(c) { return false }
+        index = index + 1 as usize
+    }
+    return value[len(value) - 1 as usize] != 45 as u8
+}
+
+export function nodules_version_valid(value: []u8): bool {
+    if len(value) < 5 as usize || len(value) > 128 as usize { return false }
+    let component: int = 0
+    let digits: usize = 0 as usize
+    let index: usize = 0 as usize
+    while index < len(value) {
+        let c: u8 = value[index]
+        if ascii_digit(c) { digits = digits + 1 as usize }
+        else if c == 46 as u8 {
+            if digits == 0 as usize || component >= 2 { return false }
+            component = component + 1
+            digits = 0 as usize
+        } else if c == 45 as u8 || c == 43 as u8 {
+            if digits == 0 as usize || component != 2 || index + 1 as usize >= len(value) { return false }
+            return true
+        } else { return false }
+        index = index + 1 as usize
+    }
+    return component == 2 && digits > 0 as usize
+}
+
+export function nodules_archive_name(namespace: string, name: string, version: string): string {
+    return namespace + "-" + name + "-" + version + ".ndl"
+}
+
+export function nodules_route(path: string): int {
+    if path == "/health" { return 1 }
+    if path == "/v1/status" { return 2 }
+    if path == "/v1/index" || path == "/v1/packages" { return 3 }
+    if path == "/v1/search" { return 4 }
+    if path == "/v1/publish" { return 5 }
+    if path == "/" || path == "/index.html" { return 6 }
+    return 0
+}
+
+export function nodules_release_download_allowed(release: NoduleRelease): bool {
+    return !release.yanked && textLength(release.namespace) > 0 as usize &&
+        textLength(release.name) > 0 as usize && textLength(release.version) > 0 as usize &&
+        textLength(release.archive) > 4 as usize && textLength(release.entry) > 0 as usize
+}

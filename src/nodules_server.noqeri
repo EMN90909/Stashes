@@ -1,0 +1,61 @@
+// Native Nodules HTTP server contract.
+// The server is compiled by Noqeri; storage, Redis and CDN adapters are
+// narrow explicit extern boundaries rather than Go or JavaScript services.
+module nodules.server
+
+import "./nodules_registry.noqeri"
+
+extern function httpServerListen(address: string, port: u32): isize
+extern function httpServerAccept(server: usize): isize
+extern function httpServerRespondTyped(client: usize, status: int, contentType: string, body: string): isize
+extern function httpServerRequestMethod(client: usize): string
+extern function httpServerRequestPath(client: usize): string
+extern function httpServerRequestQuery(client: usize): string
+extern function httpServerRequestBody(client: usize): string
+extern function httpServerRequestHeader(client: usize, name: string): string
+extern function httpServerClose(handle: usize): void
+
+// Implemented by the selected Noqeri storage adapter. The public adapter
+// reads the immutable catalog and CDN-backed .ndl objects; the private
+// adapter writes package metadata and archive bytes transactionally.
+extern function nodules_index_json(): string
+extern function nodules_search_json(query: string): string
+extern function nodules_package_json(path: string): string
+extern function nodules_package_download(path: string): string
+extern function nodules_publish_json(body: string, authorization: string): string
+extern function textEndsWith(value: string, suffix: string): bool
+
+function reply(client: usize, status: int, body: string): void {
+    httpServerRespondTyped(client, status, "application/json; charset=utf-8", body)
+}
+
+export function nodules_server_run(address: string, port: u32): int {
+    let server: isize = httpServerListen(address, port)
+    if server < 0 as isize { return 2 }
+    while true {
+        let client: isize = httpServerAccept(server as usize)
+        if client < 0 as isize { httpServerClose(server as usize) return 3 }
+        let method: string = httpServerRequestMethod(client as usize)
+        let path: string = httpServerRequestPath(client as usize)
+        let status: int = 200
+        let body: string = "{\"error\":\"not_found\"}"
+        if path == "/health" {
+            body = "{\"status\":\"ok\",\"protocol\":\"nodules-v1\",\"packageFormat\":\"ndl-1\"}"
+        } else if path == "/v1/status" {
+            body = "{\"status\":\"ready\",\"protocol\":\"nodules-v1\",\"packageFormat\":\"ndl-1\",\"archiveExtension\":\".ndl\",\"cache\":\"redis+cdn\"}"
+        } else if path == "/v1/index" || path == "/v1/packages" {
+            body = nodules_index_json()
+        } else if path == "/v1/search" {
+            body = nodules_search_json(httpServerRequestQuery(client as usize))
+        } else if path == "/v1/publish" && method == "POST" {
+            body = nodules_publish_json(httpServerRequestBody(client as usize), httpServerRequestHeader(client as usize, "authorization"))
+            status = 201
+        } else if method == "GET" {
+            body = nodules_package_json(path)
+            if textEndsWith(path, "/download") { body = nodules_package_download(path) }
+        } else { status = 405 }
+        reply(client as usize, status, body)
+        httpServerClose(client as usize)
+    }
+    return 0
+}
