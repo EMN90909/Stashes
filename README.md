@@ -10,6 +10,8 @@ This repository is the public Nodules package index and distribution hub for Noq
 - .ndl is a deterministic gzip-compressed tar archive containing package.noqeri, .noqeri source, docs, and tests.
 - /v1/search, package metadata, versions, advisory metadata, and archive downloads are available to SDK and CLI clients.
 - Yanked releases disappear from public metadata and downloads.
+- `python3 scripts/verify_registry.py` verifies every committed `.ndl` archive,
+  its SHA-256 digest, safe tar members, declared entry and release/index parity.
 
 The private Supabase registry is the publishing, token, scanning, approval, takedown, and telemetry control plane. This public repository intentionally has no credentials and no write API.
 
