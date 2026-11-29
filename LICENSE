@@ -1,2 +1,5 @@
-Apache-2.0 license applies to the public registry tooling; individual package archives retain their package license.
+Unless a file carries a more specific notice, project-owned Nodules registry
+code is dual-licensed under the MIT License or Apache License 2.0. See
+`LICENSE-MIT` and `LICENSE-APACHE`. Individual package archives retain their
+declared package license.
 

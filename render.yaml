@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: api-nodules
+    runtime: docker
+    repo: https://github.com/EMN90909/noqeri-registry.git
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    plan: free
+    region: frankfurt
+    envVars:
+      - key: NODULES_SUPABASE_URL
+        value: https://ivxsznwzxsahsgwstgcn.supabase.co
+      - key: NODULES_SUPABASE_ANON_KEY
+        sync: false
+      - key: NODULES_PUBLISH_TOKEN
+        sync: false

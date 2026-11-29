@@ -4,10 +4,12 @@ Nodules is Noqeri's package service. The canonical package is a deterministic
 `.ndl` archive containing `package.noqeri`, source, documentation and tests.
 
 The production registry policy and HTTP routing live in `src/*.noqeri` and are
-compiled with Noqeri. Storage adapters are explicit FFI boundaries: Supabase
-PostgreSQL is authoritative for metadata, object storage/CDN serves immutable
-archives, and Redis caches index and release metadata. Redis is never the
-source of truth.
+compiled with Noqeri. The current bootstrap transport is one small native
+executable in `server/nodules_api.cpp`; it is deliberately only an I/O adapter
+until the Noqeri HTTP FFI is emitted by the compiler. Supabase PostgreSQL is
+authoritative for metadata and the bounded immutable `.ndl` bytes. A future
+object-storage/CDN adapter can replace that byte column without changing the
+protocol.
 
 Stable endpoints:
 
