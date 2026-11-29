@@ -312,13 +312,18 @@ int serveOne(int fd, const Supabase& db) {
             if (token == request.headers.end() || token->second.rfind("Bearer ", 0) != 0 || token->second.size() <= 7) {
                 respond(fd, 401, "application/json; charset=utf-8", "{\"error\":\"publish_auth_required\"}"); return 0;
             }
+            const std::string suppliedToken = token->second.substr(7);
+            const std::string configuredToken = env("NODULES_PUBLISH_TOKEN");
+            if (!configuredToken.empty() && suppliedToken != configuredToken) {
+                respond(fd, 401, "application/json; charset=utf-8", "{\"error\":\"publish_token_rejected\"}"); return 0;
+            }
             const std::string rpcBody = "{\"p_namespace\":" + jsonEscape(jsonField(request.body, "namespace")) +
                 ",\"p_name\":" + jsonEscape(jsonField(request.body, "name")) +
                 ",\"p_version\":" + jsonEscape(jsonField(request.body, "version")) +
                 ",\"p_entry\":" + jsonEscape(jsonField(request.body, "entry")) +
                 ",\"p_archive_sha256\":" + jsonEscape(jsonField(request.body, "archive_sha256")) +
                 ",\"p_archive_base64\":" + jsonEscape(jsonField(request.body, "archive_base64")) +
-                ",\"p_publish_token\":" + jsonEscape(token->second.substr(7)) +
+                ",\"p_publish_token\":" + jsonEscape(suppliedToken) +
                 ",\"p_actor\":\"noqeri-cli\"}";
             respond(fd, 201, "application/json; charset=utf-8", db.rpc("nodules_publish", rpcBody)); return 0;
         }
