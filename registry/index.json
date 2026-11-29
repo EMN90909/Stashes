@@ -3,7 +3,7 @@
   "toolchainVersion": "0.1.5.2",
   "packageFormat": "ndl-1",
   "archiveExtension": ".ndl",
-  "generatedAt": "2026-11-23T00:00:00Z",
+  "generatedAt": "2026-11-29T17:20:00Z",
   "packages": [
     {
       "namespace": "noqeri",
@@ -227,6 +227,214 @@
             "noqeri/json": "1.0.0",
             "noqeri/crypto": "1.0.0"
           },
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "compress",
+      "description": "Deterministic bounded RLE compression over byte slices.",
+      "repository": "https://github.com/EMN90909/noqeri-compress",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-compress-1.0.0.ndl",
+          "archiveIntegrity": "sha256:9bd26de1515ea2b8c2e35521bad1253e408442803642301a196cfddc75dd8d3a",
+          "entry": "src/compress.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "log",
+      "description": "Small leveled logging policy and message validation primitives.",
+      "repository": "https://github.com/EMN90909/noqeri-log",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-log-1.0.0.ndl",
+          "archiveIntegrity": "sha256:780f55b3bf1196b9a31951df9cd91142393d73c672db62135f70d59b20b0978c",
+          "entry": "src/log.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "math",
+      "description": "Portable scalar, vector, matrix, clamp, and determinant primitives.",
+      "repository": "https://github.com/EMN90909/noqeri-math",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-math-1.0.0.ndl",
+          "archiveIntegrity": "sha256:c7bc079023d6effbfe7c615c5a5739f17b591bf53f9491b5221afadd37124ad4",
+          "entry": "src/math.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "modulo",
+      "description": "Safe module-name and dependency-budget validation helpers.",
+      "repository": "https://github.com/EMN90909/Noqerithing",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-modulo-1.0.0.ndl",
+          "archiveIntegrity": "sha256:d4e200915edd3a1e16bc51ba32b12f065f13ad2c3d30cc35fb177359a7d20124",
+          "entry": "src/modulo.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "sql",
+      "description": "Bounded SQL query validation and statement classification helpers.",
+      "repository": "https://github.com/EMN90909/noqeri-sql",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-sql-1.0.0.ndl",
+          "archiveIntegrity": "sha256:6fbf3afe6790f4e43c593cfcd4839d2bbb720b578da3a8760d15b84525e43261",
+          "entry": "src/sql.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "std-env",
+      "description": "Bounded environment-key and environment-value validation helpers.",
+      "repository": "https://github.com/EMN90909/noqeri-std-env",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-std-env-1.0.0.ndl",
+          "archiveIntegrity": "sha256:1c238e7d8633fef2290b0901f2b7ec5fcbbe42902c952c962fb524157c0ac192",
+          "entry": "src/env.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "std-path",
+      "description": "Relative path safety and portable path component helpers.",
+      "repository": "https://github.com/EMN90909/noqeri-path",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-std-path-1.0.0.ndl",
+          "archiveIntegrity": "sha256:6f82b86318cea3c9f4b053977c71a9364e53da5bbc746ecc69522edc1e3c38c8",
+          "entry": "src/path.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "std-time",
+      "description": "Duration validation, nanosecond conversion, and comparison helpers.",
+      "repository": "https://github.com/EMN90909/noqeri-time",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-std-time-1.0.0.ndl",
+          "archiveIntegrity": "sha256:a45532d687bdcbb8f367079f61361750dcba841bf3d4aa7f16bcb240e583bef1",
+          "entry": "src/time.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "test",
+      "description": "Deterministic assertion and test-input validation primitives.",
+      "repository": "https://github.com/EMN90909/noqeri-test",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-test-1.0.0.ndl",
+          "archiveIntegrity": "sha256:d252431da0d62e2e011d81e6c5dc3f858dad15bf292ab66b89864fed8c885d47",
+          "entry": "src/test.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "uuid",
+      "description": "UUID size, version, variant, and hexadecimal validation helpers.",
+      "repository": "https://github.com/EMN90909/noqeri-uuid",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-uuid-1.0.0.ndl",
+          "archiveIntegrity": "sha256:7dcf82d3e5a4207aa7e634b65017acdf26b96e6fb1bc72ce63ab42ca46bf25ab",
+          "entry": "src/uuid.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "porta",
+      "description": "Bounded legacy-source migration and review policy primitives.",
+      "repository": "https://github.com/EMN90909/Noqerithing",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-porta-1.0.0.ndl",
+          "archiveIntegrity": "sha256:9075c4f2cebd55ecc5f27ea854bdfa4006609759c6b449d38b79b04f793c0124",
+          "entry": "src/porta.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "registry",
+      "description": "Nodules protocol, package identity, version, and archive validation primitives.",
+      "repository": "https://github.com/EMN90909/noqeri-registry",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-registry-1.0.0.ndl",
+          "archiveIntegrity": "sha256:640816f549004dcb370017269c5698ed17c9c80c3e2c2668262cf149de2d3cd6",
+          "entry": "src/registry.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "noqeriweb",
+      "description": "Noqeriweb route, HTML, status, and nodules-v1 boundary primitives.",
+      "repository": "https://github.com/EMN90909/Noqeriweb",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-noqeriweb-1.0.0.ndl",
+          "archiveIntegrity": "sha256:df193121c0e9e30fe34206c28e98d769175f80bd64deb2ba163a3ca89045526d",
+          "entry": "src/noqeriweb.noqeri",
           "downloads": 0,
           "yanked": false
         }

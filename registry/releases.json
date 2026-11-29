@@ -133,6 +133,123 @@
       "entry": "src/components.noqeri",
       "dependencies": {},
       "bytes": 109084
+    },
+    {
+      "package": "noqeri/compress",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-compress-1.0.0.ndl",
+      "archiveIntegrity": "sha256:9bd26de1515ea2b8c2e35521bad1253e408442803642301a196cfddc75dd8d3a",
+      "entry": "src/compress.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/log",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-log-1.0.0.ndl",
+      "archiveIntegrity": "sha256:780f55b3bf1196b9a31951df9cd91142393d73c672db62135f70d59b20b0978c",
+      "entry": "src/log.noqeri",
+      "dependencies": {},
+      "bytes": 3095
+    },
+    {
+      "package": "noqeri/math",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-math-1.0.0.ndl",
+      "archiveIntegrity": "sha256:c7bc079023d6effbfe7c615c5a5739f17b591bf53f9491b5221afadd37124ad4",
+      "entry": "src/math.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/modulo",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-modulo-1.0.0.ndl",
+      "archiveIntegrity": "sha256:d4e200915edd3a1e16bc51ba32b12f065f13ad2c3d30cc35fb177359a7d20124",
+      "entry": "src/modulo.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/sql",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-sql-1.0.0.ndl",
+      "archiveIntegrity": "sha256:6fbf3afe6790f4e43c593cfcd4839d2bbb720b578da3a8760d15b84525e43261",
+      "entry": "src/sql.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/std-env",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-std-env-1.0.0.ndl",
+      "archiveIntegrity": "sha256:1c238e7d8633fef2290b0901f2b7ec5fcbbe42902c952c962fb524157c0ac192",
+      "entry": "src/env.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/std-path",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-std-path-1.0.0.ndl",
+      "archiveIntegrity": "sha256:6f82b86318cea3c9f4b053977c71a9364e53da5bbc746ecc69522edc1e3c38c8",
+      "entry": "src/path.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/std-time",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-std-time-1.0.0.ndl",
+      "archiveIntegrity": "sha256:a45532d687bdcbb8f367079f61361750dcba841bf3d4aa7f16bcb240e583bef1",
+      "entry": "src/time.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/test",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-test-1.0.0.ndl",
+      "archiveIntegrity": "sha256:d252431da0d62e2e011d81e6c5dc3f858dad15bf292ab66b89864fed8c885d47",
+      "entry": "src/test.noqeri",
+      "dependencies": {},
+      "bytes": 3095
+    },
+    {
+      "package": "noqeri/uuid",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-uuid-1.0.0.ndl",
+      "archiveIntegrity": "sha256:7dcf82d3e5a4207aa7e634b65017acdf26b96e6fb1bc72ce63ab42ca46bf25ab",
+      "entry": "src/uuid.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/porta",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-porta-1.0.0.ndl",
+      "archiveIntegrity": "sha256:9075c4f2cebd55ecc5f27ea854bdfa4006609759c6b449d38b79b04f793c0124",
+      "entry": "src/porta.noqeri",
+      "dependencies": {},
+      "bytes": 3095
+    },
+    {
+      "package": "noqeri/registry",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-registry-1.0.0.ndl",
+      "archiveIntegrity": "sha256:640816f549004dcb370017269c5698ed17c9c80c3e2c2668262cf149de2d3cd6",
+      "entry": "src/registry.noqeri",
+      "dependencies": {},
+      "bytes": 3607
+    },
+    {
+      "package": "noqeri/noqeriweb",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-noqeriweb-1.0.0.ndl",
+      "archiveIntegrity": "sha256:df193121c0e9e30fe34206c28e98d769175f80bd64deb2ba163a3ca89045526d",
+      "entry": "src/noqeriweb.noqeri",
+      "dependencies": {},
+      "bytes": 3095
     }
   ]
 }
