@@ -3,7 +3,7 @@
   "toolchainVersion": "0.1.5.2",
   "packageFormat": "ndl-1",
   "archiveExtension": ".ndl",
-  "generatedAt": "2026-11-29T17:20:00Z",
+  "generatedAt": "2026-11-30T16:05:00Z",
   "packages": [
     {
       "namespace": "noqeri",
@@ -31,6 +31,14 @@
           "version": "0.2.2",
           "archive": "distribution/noqeri-components-0.2.2.ndl",
           "archiveIntegrity": "sha256:83cbc65ee6075b6e894d19fd08a795b4caca302c3cc134934e5bc377eb96a4d1",
+          "entry": "src/components.noqeri",
+          "downloads": 0,
+          "yanked": false
+        },
+        {
+          "version": "0.3.0",
+          "archive": "distribution/noqeri-components-0.3.0.ndl",
+          "archiveIntegrity": "sha256:4762e22209c20aea2baf5094386485bf56af9736b15998f941bbd639a160cd88",
           "entry": "src/components.noqeri",
           "downloads": 0,
           "yanked": false
@@ -403,6 +411,22 @@
           "archive": "distribution/noqeri-porta-1.0.0.ndl",
           "archiveIntegrity": "sha256:9075c4f2cebd55ecc5f27ea854bdfa4006609759c6b449d38b79b04f793c0124",
           "entry": "src/porta.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "tern",
+      "description": "Native Noqeri HTTP and web application primitives inspired by Axum.",
+      "repository": "https://github.com/EMN90909/tern",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "archive": "distribution/noqeri-tern-0.1.0.ndl",
+          "archiveIntegrity": "sha256:7cd31c393cd9d731eaf4071402d5ca46e031de375739c435ea7b643043aa2f55",
+          "entry": "src/tern.noqeri",
           "downloads": 0,
           "yanked": false
         }

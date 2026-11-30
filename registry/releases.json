@@ -135,6 +135,15 @@
       "bytes": 109084
     },
     {
+      "package": "noqeri/components",
+      "version": "0.3.0",
+      "archive": "distribution/noqeri-components-0.3.0.ndl",
+      "archiveIntegrity": "sha256:4762e22209c20aea2baf5094386485bf56af9736b15998f941bbd639a160cd88",
+      "entry": "src/components.noqeri",
+      "dependencies": {},
+      "bytes": 115228
+    },
+    {
       "package": "noqeri/compress",
       "version": "1.0.0",
       "archive": "distribution/noqeri-compress-1.0.0.ndl",
@@ -232,6 +241,15 @@
       "entry": "src/porta.noqeri",
       "dependencies": {},
       "bytes": 3095
+    },
+    {
+      "package": "noqeri/tern",
+      "version": "0.1.0",
+      "archive": "distribution/noqeri-tern-0.1.0.ndl",
+      "archiveIntegrity": "sha256:7cd31c393cd9d731eaf4071402d5ca46e031de375739c435ea7b643043aa2f55",
+      "entry": "src/tern.noqeri",
+      "dependencies": {},
+      "bytes": 27671
     },
     {
       "package": "noqeri/registry",
