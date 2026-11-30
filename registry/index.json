@@ -433,7 +433,7 @@
         {
           "version": "0.0.2",
           "archive": "distribution/noqeri-tern-0.0.2.ndl",
-          "archiveIntegrity": "sha256:7dee41456a1ba754bdd7d59046cb86b9b8654a00f6d2d29c8d15db99c901b93e",
+          "archiveIntegrity": "sha256:48fbe86ce590e35fb5b3647676e0f00d603e0280f8dfe6324c8a17a918284688",
           "entry": "src/tern.noqeri",
           "downloads": 0,
           "yanked": false
