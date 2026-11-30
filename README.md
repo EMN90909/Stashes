@@ -20,9 +20,10 @@ package has a namespace/name coordinate, immutable semantic versions, a
 content digest, dependency metadata, yanking, search, and deterministic `.ndl`
 downloads. The wire contract is `nodules-v1` and the package format is `ndl-1`.
 
-The current web stack publishes `noqeri/tern@0.1.0` for native HTTP/web
+The current web stack publishes `noqeri/tern@0.0.2` for native HTTP/web
 primitives and `noqeri/components@0.3.0` for the Noqeri-native UI primitive
-layer. Both archives are built with the native `noqeri pkg pack` command and
+layer. Tern `0.0.1` is retained as the previous release. Both archives are
+built with the native `noqeri pkg pack` command and
 contain no Node.js runtime or browser JavaScript dependency.
 
 ## Run locally

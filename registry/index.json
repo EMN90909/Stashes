@@ -423,9 +423,17 @@
       "repository": "https://github.com/EMN90909/tern",
       "versions": [
         {
-          "version": "0.1.0",
-          "archive": "distribution/noqeri-tern-0.1.0.ndl",
-          "archiveIntegrity": "sha256:7cd31c393cd9d731eaf4071402d5ca46e031de375739c435ea7b643043aa2f55",
+          "version": "0.0.1",
+          "archive": "distribution/noqeri-tern-0.0.1.ndl",
+          "archiveIntegrity": "sha256:6458b8a219b72529b495b61a3448e80872289216c14af7a88470e54011350830",
+          "entry": "src/tern.noqeri",
+          "downloads": 0,
+          "yanked": false
+        },
+        {
+          "version": "0.0.2",
+          "archive": "distribution/noqeri-tern-0.0.2.ndl",
+          "archiveIntegrity": "sha256:7dee41456a1ba754bdd7d59046cb86b9b8654a00f6d2d29c8d15db99c901b93e",
           "entry": "src/tern.noqeri",
           "downloads": 0,
           "yanked": false
