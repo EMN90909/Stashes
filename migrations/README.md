@@ -1,4 +1,6 @@
-# Nodules migrations
+# Stashes migrations
+
+Historical migration filenames, database objects and RPC identifiers retain their `nodules` names to preserve deployed database compatibility.
 
 Apply these files in numeric order to the Noqeri Supabase project:
 

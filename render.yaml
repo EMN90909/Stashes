@@ -1,8 +1,9 @@
+# Stashes registry; retain the existing Render service and secret names for compatibility.
 services:
   - type: web
     name: api-nodules
     runtime: docker
-    repo: https://github.com/EMN90909/noqeri-registry.git
+    repo: https://github.com/EMN90909/Stashes.git
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .

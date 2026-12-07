@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the committed public Nodules catalog and every immutable .ndl file."""
+"""Verify the committed public Stashes catalog and every immutable .ndl file."""
 from __future__ import annotations
 
 import hashlib

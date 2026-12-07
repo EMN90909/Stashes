@@ -1,9 +1,9 @@
-// Native Nodules HTTP server contract.
+// Native Stashes HTTP server contract.
 // The server is compiled by Noqeri; storage, Redis and CDN adapters are
 // narrow explicit extern boundaries rather than Go or JavaScript services.
 module nodules.server
 
-import "./nodules_registry.noqeri"
+import "./stashes_registry.noqeri"
 
 extern function httpServerListen(address: string, port: u32): isize
 extern function httpServerAccept(server: usize): isize

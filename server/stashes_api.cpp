@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// Small native HTTP/bootstrap adapter for the Noqeri Nodules policy module.
+// Small native HTTP/bootstrap adapter for the Noqeri Stashes policy module.
 // The package rules live in src/*.noqeri; this file only provides TCP and
 // Supabase transport until the Noqeri HTTP FFI is available in the compiler.
 #include <arpa/inet.h>
@@ -30,6 +30,14 @@ constexpr std::size_t kMaxResponse = 16u * 1024u * 1024u;
 std::string env(const char* name) {
     const char* value = std::getenv(name);
     return value && *value ? value : std::string{};
+}
+
+// Prefer the Stashes configuration while accepting existing deployment secrets.
+std::string registryEnv(const char* suffix) {
+    const std::string current = std::string("STASHES_") + suffix;
+    const std::string legacy = std::string("NODULES_") + suffix;
+    const std::string value = env(current.c_str());
+    return value.empty() ? env(legacy.c_str()) : value;
 }
 
 std::string trim(std::string value) {
@@ -135,13 +143,13 @@ CurlResult request(const std::string& method, const std::string& url,
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 5L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
-    if (env("NODULES_DEBUG") == "1") curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
+    if (registryEnv("DEBUG") == "1") curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L);
     // libcurl resolves the platform proxy environment itself. An explicit
     // override is available for locked-down deployments without changing the
     // normal Render path.
-    const std::string proxy = env("NODULES_HTTP_PROXY");
+    const std::string proxy = registryEnv("HTTP_PROXY");
     if (!proxy.empty()) curl_easy_setopt(curl, CURLOPT_PROXY, proxy.c_str());
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, list);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, receive);
@@ -160,8 +168,8 @@ CurlResult request(const std::string& method, const std::string& url,
 
 class Supabase {
 public:
-    Supabase() : url_(env("NODULES_SUPABASE_URL")), key_(env("NODULES_SUPABASE_ANON_KEY")) {
-        if (url_.empty() || key_.empty()) throw std::runtime_error("NODULES_SUPABASE_URL and NODULES_SUPABASE_ANON_KEY are required");
+    Supabase() : url_(registryEnv("SUPABASE_URL")), key_(registryEnv("SUPABASE_ANON_KEY")) {
+        if (url_.empty() || key_.empty()) throw std::runtime_error("STASHES_SUPABASE_URL and STASHES_SUPABASE_ANON_KEY are required (legacy NODULES_* accepted)");
         while (!url_.empty() && url_.back() == '/') url_.pop_back();
     }
 
@@ -313,7 +321,7 @@ int serveOne(int fd, const Supabase& db) {
                 respond(fd, 401, "application/json; charset=utf-8", "{\"error\":\"publish_auth_required\"}"); return 0;
             }
             const std::string suppliedToken = token->second.substr(7);
-            const std::string configuredToken = env("NODULES_PUBLISH_TOKEN");
+            const std::string configuredToken = registryEnv("PUBLISH_TOKEN");
             if (!configuredToken.empty() && suppliedToken != configuredToken) {
                 respond(fd, 401, "application/json; charset=utf-8", "{\"error\":\"publish_token_rejected\"}"); return 0;
             }
@@ -345,8 +353,8 @@ int main() {
         if (server < 0) throw std::runtime_error("cannot create HTTP socket");
         int reuse = 1; setsockopt(server, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
         sockaddr_in address{}; address.sin_family = AF_INET; address.sin_port = htons(static_cast<uint16_t>(port)); address.sin_addr.s_addr = htonl(INADDR_ANY);
-        if (bind(server, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0 || listen(server, 64) < 0) throw std::runtime_error("cannot bind Nodules HTTP socket");
-        std::cerr << "Nodules API listening on port " << port << "\n";
+        if (bind(server, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0 || listen(server, 64) < 0) throw std::runtime_error("cannot bind Stashes HTTP socket");
+        std::cerr << "Stashes API listening on port " << port << "\n";
         for (;;) {
             const int client = accept(server, nullptr, nullptr);
             if (client < 0) continue;
@@ -355,5 +363,5 @@ int main() {
             setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
             serveOne(client, database); close(client);
         }
-    } catch (const std::exception& error) { std::cerr << "nodules-api: " << error.what() << '\n'; return 1; }
+    } catch (const std::exception& error) { std::cerr << "stashes-api: " << error.what() << '\n'; return 1; }
 }

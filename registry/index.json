@@ -443,7 +443,7 @@
     {
       "namespace": "noqeri",
       "name": "registry",
-      "description": "Nodules protocol, package identity, version, and archive validation primitives.",
+      "description": "Stashes protocol, package identity, version, and archive validation primitives.",
       "repository": "https://github.com/EMN90909/noqeri-registry",
       "versions": [
         {

@@ -1,11 +1,15 @@
-# Nodules Registry 0.1.5.2
+# Stashes Registry 0.1.5.2
 
-This repository is the public Nodules package index and distribution hub for Noqeri libraries.
+This repository is the public Stashes package index and distribution hub for Noqeri libraries.
+
+## Compatibility with existing clients
+
+Stashes is the new name for Nodules, Noqeri's package registry. This is a branding change, not a package-format migration. The existing `nodules-v1` wire identifier, `ndl-1` format, `.ndl` archives, package coordinates, database tables and RPC names remain unchanged so previously published packages and SDKs continue to work. The existing Render service name and hostname are retained until infrastructure is migrated separately. The native adapter accepts `STASHES_*` environment variables first and falls back to the corresponding `NODULES_*` variables. Existing Noqeri module and exported function identifiers are retained for source/ABI compatibility.
 
 ## Contract
 
 - The native server is written in Noqeri under `src/`; no Go or JavaScript server is part of the production path.
-- Anonymous GET and HEAD are served by the public deployment; authenticated publish is handled by the private Nodules adapter.
+- Anonymous GET and HEAD are served by the public deployment; authenticated publish is handled by the private Stashes adapter.
 - registry/index.json is the committed catalog. Only releases with verified sha256 integrity and safe .ndl paths are loaded.
 - .ndl is a deterministic gzip-compressed tar archive containing package.noqeri, .noqeri source, docs, and tests.
 - /v1/search, package metadata, versions, advisory metadata, and archive downloads are available to SDK and CLI clients.
@@ -28,20 +32,20 @@ contain no Node.js runtime or browser JavaScript dependency.
 
 ## Run locally
 
-    noqeri check src/nodules_registry.noqeri
-    noqeri check src/nodules_server.noqeri
-    noqeri check tests/nodules_registry.noqeri
+    noqeri check src/stashes_registry.noqeri
+    noqeri check src/stashes_server.noqeri
+    noqeri check tests/stashes_registry.noqeri
 
 Build the native Render bootstrap locally with `make api-build`; Docker uses
-the same single executable. Set `NODULES_SUPABASE_URL`,
-`NODULES_SUPABASE_ANON_KEY`, and `NODULES_PUBLISH_TOKEN` before starting it.
+the same single executable. Set `STASHES_SUPABASE_URL`,
+`STASHES_SUPABASE_ANON_KEY`, and `STASHES_PUBLISH_TOKEN` before starting it.
 
 Apply migrations in numeric order. Provision the publish token by storing only
 its SHA-256 digest in `nodules_private.publish_tokens`; never commit the token.
 
 The server's storage contracts are explicit Noqeri externs. Deploy the native
 bootstrap with `render.yaml`; it is configured for the Render service
-`api-nodules` and the public endpoint `api.nodules` once that custom domain's
+`api-nodules` and the existing public endpoint `api.nodules` once that custom domain's
 DNS is pointed at Render. SQL migrations under `migrations/` are the database
 contract. No service-role key is needed by the API.
 

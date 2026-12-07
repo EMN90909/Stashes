@@ -1,7 +1,7 @@
-// Nodules Registry core for Noqeri 0.1.5.2.
+// Stashes Registry core for Noqeri 0.1.5.2.
 //
 // This file contains the package identity, version, archive and route rules
-// used by the native Nodules server. Network, durable storage and cache calls
+// used by the native Stashes server. Network, durable storage and cache calls
 // are explicit host contracts; the registry policy itself is Noqeri code.
 module nodules.registry
 

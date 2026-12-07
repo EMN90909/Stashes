@@ -1,4 +1,4 @@
-import "../src/nodules_registry.noqeri"
+import "../src/stashes_registry.noqeri"
 
 function main(): int {
     let goodName: [u8; 6] = [110 as u8,111 as u8,100 as u8,117 as u8,108 as u8,101 as u8]
