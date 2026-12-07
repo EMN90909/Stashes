@@ -1,0 +1,79 @@
+// Stashes Registry Directory shell authored in Noqeri and hydrated from Go + Neonbase.
+view {
+  div class: "stashes-shell" {
+    header class: "stashes-nav" {
+      div class: "stashes-nav-inner" {
+        a href: "/" class: "stashes-brand" {
+          span class: "stashes-mark" { "S" }
+          strong { "Stashes" }
+          span class: "stashes-tag" { "NOQERI REGISTRY" }
+        }
+        nav class: "stashes-nav-links" {
+          a href: "/" aria_current: "page" { "Browse" }
+          a href: "/publish" { "Publish" }
+          a href: "https://github.com/EMN90909/noqeri-registry" target: "_blank" rel: "noopener noreferrer" { "GitHub ↗" }
+        }
+        div id: "nav-auth" class: "stashes-nav-auth" {}
+      }
+    }
+    section class: "registry-hero" {
+      div class: "registry-hero-inner" {
+        div class: "registry-hero-top" {
+          p class: "registry-eyebrow" { "NOQERI / STASHES REGISTRY (.STASH)" }
+          span class: "registry-index-note" { "NEONBASE BACKED · OPEN SOURCE" }
+        }
+        h1 { "Find the right stash." }
+        p class: "registry-hero-deck" { "Libraries and integrations packed as deterministic .stash archives for Noqeri. Search every release, inspect integrity hashes, or publish from GitHub, GitLab, or Bitbucket." }
+        div class: "registry-search-wrap" {
+          div class: "registry-search-panel" {
+            span class: "registry-search-symbol" aria_hidden: "true" { "⌕" }
+            input id: "registry-search" type: "search" placeholder: "Search stashes, e.g. nqon, nqsv, http, ai…" aria_label: "Search Noqeri stashes" {}
+            span class: "registry-search-shortcut" aria_hidden: "true" { "/" }
+          }
+        }
+        div class: "registry-hero-meta" {
+          p id: "registry-count" role: "status" aria_live: "polite" { "Loading stashes…" }
+          a href: "/publish" { "PUBLISH A .STASH PACKAGE →" }
+        }
+      }
+    }
+    section class: "registry-section" {
+      div class: "registry-section-head" {
+        div {
+          p class: "registry-eyebrow" { "THE DIRECTORY" }
+          h2 { "Explore all packages." }
+        }
+        p id: "registry-result-count" { "Preparing catalog…" }
+      }
+      div class: "registry-layout" {
+        aside class: "registry-filter-sidebar" {
+          div class: "registry-sidebar-head" { "CATEGORIES" }
+          div id: "registry-filters" class: "registry-filters" {}
+          div class: "registry-sidebar-help" {
+            strong { "Install with CLI" }
+            p { "Use cli add namespace/name or pin version = \">\" in project.nqon." }
+            a href: "/publish" { "PUBLISH YOURS ↗" }
+          }
+        }
+        div class: "registry-directory-main" {
+          div class: "registry-list-controls" {
+            p class: "registry-list-overline" { "AVAILABLE STASHES" }
+            div class: "registry-sort-controls" {
+              label for: "registry-sort" { "SORT BY" }
+              select id: "registry-sort" {
+                option value: "name" { "Name A–Z" }
+                option value: "name-desc" { "Name Z–A" }
+                option value: "recent" { "Recently Published" }
+                option value: "category" { "Category" }
+              }
+            }
+          }
+          div id: "registry-results" class: "registry-results" {}
+        }
+        aside id: "registry-details" class: "registry-details" {
+          p class: "registry-detail-prompt" { "Select a stash for CLI install commands, .stash download, and SHA-256 integrity." }
+        }
+      }
+    }
+  }
+}

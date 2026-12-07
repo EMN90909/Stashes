@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Publish .stash — Stashes Registry</title>
+  <link rel="stylesheet" href="/assets/stashes.css" />
+</head>
+<body>
+  <div class="stashes-shell">
+    <header class="stashes-nav">
+      <div class="stashes-nav-inner">
+        <a href="/" class="stashes-brand">
+          <span class="stashes-mark">S</span>
+          <strong>Stashes</strong>
+          <span class="stashes-tag">NOQERI REGISTRY</span>
+        </a>
+        <nav class="stashes-nav-links">
+          <a href="/">Browse</a>
+          <a href="/publish" aria-current="page">Publish</a>
+          <a href="https://github.com/EMN90909/noqeri-registry" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+        <div id="nav-auth" class="stashes-nav-auth"></div>
+      </div>
+    </header>
+    <section class="registry-hero">
+      <div class="registry-hero-inner">
+        <div class="registry-hero-top">
+          <p class="registry-eyebrow">STASHES / PUBLISH TO NEONBASE</p>
+          <span class="registry-index-note">GITHUB · GITLAB · BITBUCKET</span>
+        </div>
+        <h1>Publish a .stash.</h1>
+        <p class="registry-hero-deck">Sign in with GitHub, fill in your package metadata, and import any public GitHub, GitLab, or Bitbucket repository directly into Neonbase object storage.</p>
+      </div>
+    </section>
+    <section class="registry-section">
+      <div class="publish-grid">
+        <div class="publish-card">
+          <div id="auth-gate" class="auth-gate"></div>
+          <form id="publish-form" class="publish-form">
+            <div class="field-row">
+              <label for="pkg-name">Package Name</label>
+              <input id="pkg-name" name="name" type="text" placeholder="e.g. fast-csv or emn/fast-csv" required />
+            </div>
+            <div class="field-grid">
+              <div class="field-row">
+                <label for="pkg-version">Version</label>
+                <input id="pkg-version" name="version" type="text" value="0.1.0" placeholder="0.1.0" required />
+              </div>
+              <div class="field-row">
+                <label for="pkg-license">License</label>
+                <select id="pkg-license" name="license">
+                  <option value="MIT OR Apache-2.0">MIT OR Apache-2.0</option>
+                  <option value="MIT">MIT</option>
+                  <option value="Apache-2.0">Apache-2.0</option>
+                  <option value="BSD-3-Clause">BSD-3-Clause</option>
+                  <option value="0BSD">0BSD</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <label for="pkg-desc">Description</label>
+              <textarea id="pkg-desc" name="description" rows="3" placeholder="Short summary of what your Noqeri library does…" required></textarea>
+            </div>
+            <div class="field-row">
+              <label for="pkg-repo">Public Repository URL (GitHub, GitLab, or Bitbucket)</label>
+              <input id="pkg-repo" name="repository_url" type="url" placeholder="https://github.com/owner/repo" required />
+            </div>
+            <div class="field-row">
+              <label for="pkg-category">Category</label>
+              <select id="pkg-category" name="category">
+                <option value="Libraries">Libraries</option>
+                <option value="Data &amp; Formats">Data &amp; Formats</option>
+                <option value="AI &amp; Compute">AI &amp; Compute</option>
+                <option value="Web &amp; Network">Web &amp; Network</option>
+                <option value="Security">Security</option>
+                <option value="Tooling">Tooling</option>
+              </select>
+            </div>
+            <button id="publish-submit" type="submit" class="btn-primary">Import Repo &amp; Publish .stash →</button>
+            <div id="publish-status" class="publish-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+        <aside class="publish-aside">
+          <p class="registry-eyebrow">HOW IT WORKS</p>
+          <h3>From Git repo to Neonbase .stash</h3>
+          <ol class="publish-steps">
+            <li>Sign in with your GitHub account.</li>
+            <li>Enter your package name, SPDX license, and description.</li>
+            <li>Paste any public GitHub, GitLab, or Bitbucket repository URL.</li>
+            <li>Stashes clones, packs a deterministic <code>.stash</code> archive, computes SHA-256, and stores it in Neonbase.</li>
+          </ol>
+          <div class="registry-command">
+            <div class="registry-command-head">
+              <span class="registry-command-title">CLI EQUIVALENT</span>
+            </div>
+            <pre class="registry-command-code">cli pack .
+cli publish --repo https://github.com/you/lib</pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Stashes registry; retain the existing Render service and secret names for compatibility.
 services:
   - type: web
-    name: api-nodules
+    name: stashes
     runtime: docker
     repo: https://github.com/EMN90909/Stashes.git
     branch: main
@@ -11,9 +11,13 @@ services:
     plan: free
     region: frankfurt
     envVars:
-      - key: NODULES_SUPABASE_URL
+      - key: NEONBASE_URL
         value: https://ivxsznwzxsahsgwstgcn.supabase.co
-      - key: NODULES_SUPABASE_ANON_KEY
+      - key: NEONBASE_SERVICE_KEY
         sync: false
-      - key: NODULES_PUBLISH_TOKEN
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: STASHES_PUBLISH_TOKEN
         sync: false

@@ -1,7 +1,86 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stashes — Noqeri Package Registry</title>
-<style>body{font:16px system-ui;background:#101317;color:#eef2f6;max-width:960px;margin:0 auto;padding:32px}a{color:#73d0ff}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #3b4652;background:#171d24;color:inherit}button{cursor:pointer}.card{padding:18px;margin:12px 0;background:#171d24;border:1px solid #27313c;border-radius:12px}.meta{color:#a8b4c0;font-size:.92rem}code{color:#ffc978}</style></head>
-<body><h1>Stashes</h1><p class="meta">The Noqeri package registry for deterministic <code>.ndl</code> libraries.</p>
-<p><a href="/v1/index">Open package index JSON</a></p><p><a href="/health">Service health</a></p>
-<main><article class="card"><h2>Native server</h2><p>This service is compiled from Noqeri source. Package metadata is authoritative in PostgreSQL/Supabase; Redis accelerates catalog reads and the CDN serves immutable archives.</p></article></main></body></html>
-
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stashes — Noqeri Package Registry</title>
+  <link rel="stylesheet" href="/assets/stashes.css" />
+</head>
+<body>
+  <div class="stashes-shell">
+    <header class="stashes-nav">
+      <div class="stashes-nav-inner">
+        <a href="/" class="stashes-brand">
+          <span class="stashes-mark">S</span>
+          <strong>Stashes</strong>
+          <span class="stashes-tag">NOQERI REGISTRY</span>
+        </a>
+        <nav class="stashes-nav-links">
+          <a href="/" aria-current="page">Browse</a>
+          <a href="/publish">Publish</a>
+          <a href="https://github.com/EMN90909/noqeri-registry" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+        <div id="nav-auth" class="stashes-nav-auth"></div>
+      </div>
+    </header>
+    <section class="registry-hero">
+      <div class="registry-hero-inner">
+        <div class="registry-hero-top">
+          <p class="registry-eyebrow">NOQERI / STASHES REGISTRY (.STASH)</p>
+          <span class="registry-index-note">NEONBASE BACKED · OPEN SOURCE</span>
+        </div>
+        <h1>Find the right stash.</h1>
+        <p class="registry-hero-deck">Libraries and integrations packed as deterministic <code>.stash</code> archives for Noqeri. Search every release, inspect integrity hashes, or publish from GitHub, GitLab, or Bitbucket.</p>
+        <div class="registry-search-panel">
+          <span class="registry-search-symbol" aria-hidden="true">⌕</span>
+          <input id="registry-search" type="search" placeholder="Search stashes, e.g. nqon, nqsv, http, ai…" aria-label="Search Noqeri stashes" />
+          <span class="registry-search-shortcut" aria-hidden="true">/</span>
+        </div>
+        <div class="registry-hero-meta">
+          <p id="registry-count" role="status" aria-live="polite">Loading stashes…</p>
+          <a href="/publish">PUBLISH A .STASH PACKAGE →</a>
+        </div>
+      </div>
+    </section>
+    <section class="registry-section">
+      <div class="registry-section-head">
+        <div>
+          <p class="registry-eyebrow">THE DIRECTORY</p>
+          <h2>Explore all packages.</h2>
+        </div>
+        <p id="registry-result-count">Preparing catalog…</p>
+      </div>
+      <div class="registry-layout">
+        <aside class="registry-filter-sidebar">
+          <div class="registry-sidebar-head">CATEGORIES</div>
+          <div id="registry-filters" class="registry-filters"></div>
+          <div class="registry-sidebar-help">
+            <strong>Install with CLI</strong>
+            <p>Use <code>cli add namespace/name</code> or pin <code>version = "&gt;"</code> in <code>project.nqon</code>.</p>
+            <a href="/publish">PUBLISH YOURS ↗</a>
+          </div>
+        </aside>
+        <div class="registry-directory-main">
+          <div class="registry-list-controls">
+            <p class="registry-list-overline">AVAILABLE STASHES</p>
+            <div class="registry-sort-controls">
+              <label for="registry-sort">SORT BY</label>
+              <select id="registry-sort">
+                <option value="name">Name A–Z</option>
+                <option value="name-desc">Name Z–A</option>
+                <option value="recent">Recently Published</option>
+                <option value="category">Category</option>
+              </select>
+            </div>
+          </div>
+          <div id="registry-results" class="registry-results"></div>
+        </div>
+        <aside id="registry-details" class="registry-details">
+          <p class="registry-detail-prompt">Select a stash for CLI install commands, .stash download, and SHA-256 integrity.</p>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
