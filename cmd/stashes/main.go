@@ -22,6 +22,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("stashes store init failed: %v", err)
 	}
+	_ = store.SyncFromNqonFile("stashes.nqon")
 	webDir := os.Getenv("STASHES_WEB_DIR")
 	if webDir == "" {
 		webDir = "web"

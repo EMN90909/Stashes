@@ -1,0 +1,21 @@
+name = stashes
+version = >
+license = "MIT OR Apache-2.0"
+description = "Official Stashes registry manifest importing packages via version = \">\" latest resolution"
+
+packages {
+    tern = {
+        version = ">"
+        repository = "https://github.com/EMN90909/tern"
+        license = "MIT OR Apache-2.0"
+        description = "Tern library for Noqeri"
+        category = "Libraries"
+    }
+    veener = {
+        version = ">"
+        repository = "https://github.com/EMN90909/Veener"
+        license = "MIT OR Apache-2.0"
+        description = "Veener library for Noqeri"
+        category = "Web & Network"
+    }
+}

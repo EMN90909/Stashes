@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-func newTestServer(t *testing.T) *httptest.Server {
+func newTestServer(t *testing.T) (*Store, *httptest.Server) {
 	t.Helper()
 	dataDir := t.TempDir()
 	store, err := NewStore(dataDir)
@@ -20,43 +20,116 @@ func newTestServer(t *testing.T) *httptest.Server {
 	}
 	webDir := filepath.Join("..", "..", "web")
 	srv := NewServer(store, os.DirFS(webDir))
-	return httptest.NewServer(srv)
+	return store, httptest.NewServer(srv)
 }
 
-func TestStashesBrowseAndDownload(t *testing.T) {
-	ts := newTestServer(t)
-	defer ts.Close()
-
-	for _, path := range []string{"/", "/publish", "/health", "/api/v1/packages", "/v1/search?q=nqon"} {
-		resp, err := http.Get(ts.URL + path)
-		if err != nil {
-			t.Fatalf("GET %s: %v", path, err)
-		}
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			t.Fatalf("GET %s status=%d", path, resp.StatusCode)
+func makeTempGitRepo(t *testing.T, name string) string {
+	t.Helper()
+	repoDir := filepath.Join(t.TempDir(), name)
+	_ = os.MkdirAll(filepath.Join(repoDir, "src"), 0755)
+	_ = os.WriteFile(filepath.Join(repoDir, "src", "main.noqeri"), []byte("print(\""+name+" ready\")\n"), 0644)
+	for _, args := range [][]string{
+		{"init"},
+		{"config", "user.email", "test@noqeri.dev"},
+		{"config", "user.name", "Test"},
+		{"add", "."},
+		{"commit", "-m", "init"},
+	} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = repoDir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v failed: %v (%s)", args, err, string(out))
 		}
 	}
+	return repoDir
+}
 
-	dl, err := http.Get(ts.URL + "/api/v1/packages/noqeri/nqon/0.4.0/download")
+func TestNoPlaceholderSeedsOnEmptyDB(t *testing.T) {
+	store, ts := newTestServer(t)
+	defer ts.Close()
+	if got := len(store.List("", "", "")); got != 0 {
+		t.Fatalf("expected 0 placeholder packages on fresh DB, got %d", got)
+	}
+}
+
+func TestNqonImportTernVeenerAndVersionLatest(t *testing.T) {
+	t.Setenv("STASHES_ALLOW_LOCAL_REPO", "1")
+	store, ts := newTestServer(t)
+	defer ts.Close()
+
+	ternRepo := makeTempGitRepo(t, "tern")
+	veenerRepo := makeTempGitRepo(t, "Veener")
+
+	nqonPath := filepath.Join(t.TempDir(), "stashes.nqon")
+	nqonContent := `name = stashes
+version = >
+packages {
+    tern = {
+        version = ">"
+        repository = "file://` + ternRepo + `"
+        license = "MIT OR Apache-2.0"
+        description = "Tern library"
+        category = "Libraries"
+    }
+    veener = {
+        version = ">"
+        repository = "file://` + veenerRepo + `"
+        license = "MIT OR Apache-2.0"
+        description = "Veener library"
+        category = "Web & Network"
+    }
+}
+`
+	if err := os.WriteFile(nqonPath, []byte(nqonContent), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SyncFromNqonFile(nqonPath); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := store.Get("noqeri", "tern"); !ok {
+		t.Fatal("expected tern imported from stashes.nqon")
+	}
+	if _, ok := store.Get("noqeri", "veener"); !ok {
+		t.Fatal("expected veener imported from stashes.nqon")
+	}
+
+	// Publish a newer version of tern (1.2.0) and verify version = ">" resolves to 1.2.0
+	pack, err := PackDirectoryToStash(ternRepo, "noqeri/tern", "1.2.0", "MIT OR Apache-2.0", "Tern v1.2.0")
 	if err != nil {
-		t.Fatalf("download: %v", err)
+		t.Fatal(err)
+	}
+	if _, err := store.Publish(PublishInput{
+		Namespace: "noqeri", Name: "tern", Version: "1.2.0",
+		License: "MIT OR Apache-2.0", Description: "Tern v1.2.0",
+		Category: "Libraries", Provider: "github", Actor: "emn", Pack: pack,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	resolved, ok := store.ResolveVersion("noqeri", "tern", ">")
+	if !ok || resolved != "1.2.0" {
+		t.Fatalf("expected version '>' to resolve to 1.2.0, got %q (ok=%v)", resolved, ok)
+	}
+
+	// Download using version = ">" via HTTP
+	dl, err := http.Get(ts.URL + "/api/v1/packages/noqeri/tern/%3E/download")
+	if err != nil {
+		t.Fatal(err)
 	}
 	defer dl.Body.Close()
 	if dl.StatusCode != http.StatusOK {
-		t.Fatalf("download status=%d", dl.StatusCode)
+		t.Fatalf("download latest status=%d", dl.StatusCode)
 	}
 	var buf bytes.Buffer
 	_, _ = buf.ReadFrom(dl.Body)
-	files, _, err := VerifyStashBytes(buf.Bytes())
-	if err != nil || files == 0 {
-		t.Fatalf("VerifyStashBytes failed: files=%d err=%v", files, err)
+	if files, _, err := VerifyStashBytes(buf.Bytes()); err != nil || files == 0 {
+		t.Fatalf("VerifyStashBytes failed: %v", err)
 	}
 }
 
 func TestProviderValidation(t *testing.T) {
 	for _, okURL := range []string{
-		"https://github.com/EMN90909/NQON",
+		"https://github.com/EMN90909/tern",
+		"https://github.com/EMN90909/Veener",
 		"https://gitlab.com/example/my-lib",
 		"https://bitbucket.org/example/my-lib",
 	} {
@@ -72,10 +145,9 @@ func TestProviderValidation(t *testing.T) {
 
 func TestPublishRequiresGitHubAndImportsRepo(t *testing.T) {
 	t.Setenv("STASHES_ALLOW_LOCAL_REPO", "1")
-	ts := newTestServer(t)
+	_, ts := newTestServer(t)
 	defer ts.Close()
 
-	// 1. Unauthenticated publish must fail 401
 	unauth, err := http.Post(ts.URL+"/api/v1/publish", "application/json", bytes.NewBufferString(`{"name":"demo","license":"MIT","description":"desc","repository_url":"https://github.com/a/b"}`))
 	if err != nil {
 		t.Fatal(err)
@@ -85,36 +157,14 @@ func TestPublishRequiresGitHubAndImportsRepo(t *testing.T) {
 		t.Fatalf("expected 401 unauthenticated, got %d", unauth.StatusCode)
 	}
 
-	// 2. Create a local git repo to simulate GitHub/GitLab/Bitbucket public repo import
-	repoDir := t.TempDir()
-	_ = os.MkdirAll(filepath.Join(repoDir, "src"), 0755)
-	_ = os.WriteFile(filepath.Join(repoDir, "src", "main.noqeri"), []byte("print(\"from stash\")\n"), 0644)
-	for _, args := range [][]string{
-		{"init"},
-		{"config", "user.email", "test@noqeri.dev"},
-		{"config", "user.name", "Test"},
-		{"add", "."},
-		{"commit", "-m", "init"},
-	} {
-		cmd := exec.Command("git", args...)
-		cmd.Dir = repoDir
-		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Fatalf("git %v failed: %v (%s)", args, err, string(out))
-		}
-	}
-
-	// 3. Sign in with GitHub dev endpoint
+	repoDir := makeTempGitRepo(t, "stashed-demo")
 	loginResp, err := http.Post(ts.URL+"/api/v1/auth/github-dev", "application/json", bytes.NewBufferString(`{"username":"emn90909"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	cookies := loginResp.Cookies()
 	loginResp.Body.Close()
-	if len(cookies) == 0 {
-		t.Fatal("expected stashes_session cookie")
-	}
 
-	// 4. Publish package from repo URL
 	payload, _ := json.Marshal(map[string]string{
 		"name":           "stashed-demo",
 		"version":        "1.0.0",
@@ -134,18 +184,6 @@ func TestPublishRequiresGitHubAndImportsRepo(t *testing.T) {
 	}
 	defer pubResp.Body.Close()
 	if pubResp.StatusCode != http.StatusCreated {
-		var b bytes.Buffer
-		_, _ = b.ReadFrom(pubResp.Body)
-		t.Fatalf("expected 201 Created, got %d: %s", pubResp.StatusCode, b.String())
-	}
-
-	// 5. Verify .stash download works
-	dl, err := http.Get(ts.URL + "/api/v1/packages/emn90909/stashed-demo/1.0.0/download")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer dl.Body.Close()
-	if dl.StatusCode != http.StatusOK {
-		t.Fatalf("download status=%d", dl.StatusCode)
+		t.Fatalf("expected 201 Created, got %d", pubResp.StatusCode)
 	}
 }

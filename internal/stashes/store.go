@@ -9,7 +9,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -49,20 +51,29 @@ type Package struct {
 	Releases      []Release `json:"releases"`
 }
 
+type NqonPackageImport struct {
+	Name        string
+	Version     string
+	Repository  string
+	License     string
+	Description string
+	Category    string
+}
+
 type CatalogSnapshot struct {
 	Packages map[string]*Package `json:"packages"`
 	Users    map[string]*User    `json:"users"`
 }
 
 type Store struct {
-	mu               sync.RWMutex
-	dataDir          string
-	neonbaseURL      string
-	neonbaseKey      string
-	packages         map[string]*Package
-	users            map[string]*User
-	sessions         map[string]User
-	publishTokens    map[string]User
+	mu            sync.RWMutex
+	dataDir       string
+	neonbaseURL   string
+	neonbaseKey   string
+	packages      map[string]*Package
+	users         map[string]*User
+	sessions      map[string]User
+	publishTokens map[string]User
 }
 
 func NewStore(dataDir string) (*Store, error) {
@@ -84,10 +95,7 @@ func NewStore(dataDir string) (*Store, error) {
 	if tok := firstNonEmpty(os.Getenv("STASHES_PUBLISH_TOKEN"), os.Getenv("NODULES_PUBLISH_TOKEN")); tok != "" {
 		s.publishTokens[tok] = User{GitHubID: "cli-token", Username: "noqeri-cli"}
 	}
-	_ = s.load()
-	if len(s.packages) == 0 {
-		s.seedDefaults()
-	}
+	_ = s.loadFromDatabase()
 	return s, nil
 }
 
@@ -100,66 +108,217 @@ func firstNonEmpty(vals ...string) string {
 	return ""
 }
 
-func (s *Store) seedDefaults() {
-	type seed struct {
-		ns, name, ver, lic, cat, desc, repo string
+func (s *Store) loadFromDatabase() error {
+	// 1. Read persisted local catalog DB if present
+	if raw, err := os.ReadFile(filepath.Join(s.dataDir, "catalog.json")); err == nil {
+		var snap CatalogSnapshot
+		if err := json.Unmarshal(raw, &snap); err == nil {
+			if snap.Packages != nil {
+				s.packages = snap.Packages
+			}
+			if snap.Users != nil {
+				s.users = snap.Users
+			}
+		}
 	}
-	seeds := []seed{
-		{"noqeri", "nqon", "0.4.0", "Apache-2.0", "Data & Formats", "Noqeri Object Notation (.nqon) parser, serializer, and > latest-version resolver with 36 language bindings.", "https://github.com/EMN90909/NQON"},
-		{"noqeri", "nqonl", "0.2.0", "Apache-2.0", "Data & Formats", "High-speed line-oriented Noqeri Object Notation streaming engine backed by libnqonl C ABI.", "https://github.com/EMN90909/NQONL"},
-		{"noqeri", "nqsv", "0.2.0", "0BSD", "Data & Formats", "SIMD-friendly space-separated tabular data format (35x faster than CSV/TSV) with 36 language bindings.", "https://github.com/EMN90909/NQSV"},
-		{"noqeri", "nqnx", "0.2.0", "MIT", "AI & Compute", "Zero-copy native tensor/GEMM/softmax runtime with i-p-k vectorization and 36 language bindings.", "https://github.com/EMN90909/NQNX"},
-		{"noqeri", "cli", "0.3.0", "MIT OR Apache-2.0", "Tooling", "Official Stashes CLI for .stash packaging, publishing, and dependency resolution.", "https://github.com/EMN90909/noqeri-cli"},
-		{"noqeri", "noqeri-http", "0.2.0", "MIT OR Apache-2.0", "Web & Network", "Native HTTP/1.1 & TLS client/server primitives for Noqeri.", "https://github.com/EMN90909/noqeri-http"},
-		{"noqeri", "noqeri-json", "0.2.0", "MIT OR Apache-2.0", "Data & Formats", "Streaming JSON parser and encoder with zero-allocation token scanning.", "https://github.com/EMN90909/noqeri-json"},
-		{"noqeri", "noqeri-crypto", "0.2.0", "MIT OR Apache-2.0", "Security", "SHA-256, HMAC, Ed25519, and constant-time crypto primitives for Noqeri.", "https://github.com/EMN90909/noqeri-crypto"},
-		{"noqeri", "noqeri-web", "0.2.0", "MIT OR Apache-2.0", "Web & Network", "Declarative Noqeri view {} UI compiler and DOM hydrator.", "https://github.com/EMN90909/noqeri-web"},
+	// 2. Hydrate live packages & releases from Neonbase PostgreSQL REST API if configured
+	if s.neonbaseURL != "" && s.neonbaseKey != "" {
+		s.fetchNeonbaseCatalog()
 	}
-	tmpRoot, err := os.MkdirTemp("", "stashes-seed-*")
+	return nil
+}
+
+func (s *Store) fetchNeonbaseCatalog() {
+	req, err := http.NewRequest(http.MethodGet, s.neonbaseURL+"/rest/v1/stashes_packages?select=*,stashes_releases(*)", nil)
 	if err != nil {
 		return
 	}
-	defer os.RemoveAll(tmpRoot)
+	req.Header.Set("Authorization", "Bearer "+s.neonbaseKey)
+	req.Header.Set("apikey", s.neonbaseKey)
+	resp, err := (&http.Client{Timeout: 8 * time.Second}).Do(req)
+	if err != nil || resp.StatusCode != http.StatusOK {
+		if resp != nil {
+			resp.Body.Close()
+		}
+		return
+	}
+	defer resp.Body.Close()
+	var rows []struct {
+		Namespace     string    `json:"namespace"`
+		Name          string    `json:"name"`
+		License       string    `json:"license"`
+		Description   string    `json:"description"`
+		Category      string    `json:"category"`
+		RepositoryURL string    `json:"repository_url"`
+		Provider      string    `json:"provider"`
+		OwnerGitHub   string    `json:"owner_github_id"`
+		CreatedAt     string    `json:"created_at"`
+		UpdatedAt     string    `json:"updated_at"`
+		Releases      []Release `json:"stashes_releases"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&rows); err != nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, r := range rows {
+		key := r.Namespace + "/" + r.Name
+		latest := pickLatestVersion(r.Releases)
+		s.packages[key] = &Package{
+			Namespace:     r.Namespace,
+			Name:          r.Name,
+			License:       r.License,
+			Description:   r.Description,
+			Category:      r.Category,
+			RepositoryURL: r.RepositoryURL,
+			Provider:      r.Provider,
+			OwnerGitHub:   r.OwnerGitHub,
+			LatestVersion: latest,
+			CreatedAt:     r.CreatedAt,
+			UpdatedAt:     r.UpdatedAt,
+			Releases:      r.Releases,
+		}
+	}
+}
 
-	for _, sd := range seeds {
-		pkgDir := filepath.Join(tmpRoot, sd.name)
-		_ = os.MkdirAll(filepath.Join(pkgDir, "src"), 0755)
-		_ = os.WriteFile(filepath.Join(pkgDir, "src", "main.noqeri"), []byte(fmt.Sprintf("// %s/%s@%s\nprint(\"%s ready\")\n", sd.ns, sd.name, sd.ver, sd.name)), 0644)
-		res, err := PackDirectoryToStash(pkgDir, sd.ns+"/"+sd.name, sd.ver, sd.lic, sd.desc)
+func ParseNqonImports(nqonText string) []NqonPackageImport {
+	var out []NqonPackageImport
+	blockRe := regexp.MustCompile(`(?s)packages\s*(?:=\s*)?\{(.*)\}`)
+	m := blockRe.FindStringSubmatch(nqonText)
+	if len(m) < 2 {
+		return out
+	}
+	body := m[1]
+	entryObjRe := regexp.MustCompile(`(?s)([A-Za-z0-9_-]+)\s*(?:=\s*)?\{([^{}]*)\}`)
+	for _, em := range entryObjRe.FindAllStringSubmatch(body, -1) {
+		imp := NqonPackageImport{Name: em[1], Version: ">", License: "MIT OR Apache-2.0", Category: "Libraries"}
+		kvRe := regexp.MustCompile(`([A-Za-z0-9_]+)\s*=\s*(?:"([^"]*)"|([^\s,\}]+))`)
+		for _, kv := range kvRe.FindAllStringSubmatch(em[2], -1) {
+			val := kv[2]
+			if val == "" {
+				val = kv[3]
+			}
+			switch kv[1] {
+			case "version":
+				imp.Version = val
+			case "repository", "repository_url":
+				imp.Repository = val
+			case "license":
+				imp.License = val
+			case "description":
+				imp.Description = val
+			case "category":
+				imp.Category = val
+			}
+		}
+		out = append(out, imp)
+	}
+	return out
+}
+
+func (s *Store) SyncFromNqonFile(nqonPath string) error {
+	raw, err := os.ReadFile(nqonPath)
+	if err != nil {
+		return err
+	}
+	imports := ParseNqonImports(string(raw))
+	for _, imp := range imports {
+		ns := "noqeri"
+		name := strings.ToLower(imp.Name)
+		if strings.Contains(name, "/") {
+			sp := strings.SplitN(name, "/", 2)
+			ns, name = sp[0], sp[1]
+		}
+		// Resolve version = ">" against existing DB releases first
+		if pkg, ok := s.Get(ns, name); ok && (imp.Version == ">" || imp.Version == "") {
+			if latest := pickLatestVersion(pkg.Releases); latest != "" {
+				continue
+			}
+		}
+		if imp.Repository == "" {
+			continue
+		}
+		ver := imp.Version
+		if ver == "" || ver == ">" {
+			ver = "0.1.0"
+		}
+		pack, provider, err := ImportPublicRepoToStash(imp.Repository, ns+"/"+name, ver, imp.License, imp.Description)
 		if err != nil {
 			continue
 		}
 		_, _ = s.Publish(PublishInput{
-			Namespace:     sd.ns,
-			Name:          sd.name,
-			Version:       sd.ver,
-			License:       sd.lic,
-			Description:   sd.desc,
-			Category:      sd.cat,
-			RepositoryURL: sd.repo,
-			Provider:      "github",
-			Actor:         "EMN90909",
-			Pack:          res,
+			Namespace:     ns,
+			Name:          name,
+			Version:       ver,
+			License:       imp.License,
+			Description:   imp.Description,
+			Category:      imp.Category,
+			RepositoryURL: imp.Repository,
+			Provider:      provider,
+			Actor:         "stashes-nqon",
+			Pack:          pack,
 		})
 	}
+	return nil
 }
 
-func (s *Store) load() error {
-	raw, err := os.ReadFile(filepath.Join(s.dataDir, "catalog.json"))
-	if err != nil {
-		return err
+func semverTuple(v string) [3]int {
+	v = strings.TrimPrefix(strings.SplitN(v, "-", 2)[0], "v")
+	parts := strings.Split(v, ".")
+	var t [3]int
+	for i := 0; i < 3 && i < len(parts); i++ {
+		t[i], _ = strconv.Atoi(parts[i])
 	}
-	var snap CatalogSnapshot
-	if err := json.Unmarshal(raw, &snap); err != nil {
-		return err
+	return t
+}
+
+func compareSemver(a, b string) int {
+	ta, tb := semverTuple(a), semverTuple(b)
+	for i := 0; i < 3; i++ {
+		if ta[i] != tb[i] {
+			if ta[i] < tb[i] {
+				return -1
+			}
+			return 1
+		}
 	}
-	if snap.Packages != nil {
-		s.packages = snap.Packages
+	if a < b {
+		return -1
 	}
-	if snap.Users != nil {
-		s.users = snap.Users
+	if a > b {
+		return 1
 	}
-	return nil
+	return 0
+}
+
+func pickLatestVersion(releases []Release) string {
+	best := ""
+	for _, r := range releases {
+		if r.Yanked {
+			continue
+		}
+		if best == "" || compareSemver(r.Version, best) > 0 {
+			best = r.Version
+		}
+	}
+	return best
+}
+
+func (s *Store) ResolveVersion(ns, name, requested string) (string, bool) {
+	pkg, ok := s.Get(ns, name)
+	if !ok {
+		return "", false
+	}
+	if requested == "" || requested == ">" || requested == "latest" {
+		latest := pickLatestVersion(pkg.Releases)
+		return latest, latest != ""
+	}
+	for _, r := range pkg.Releases {
+		if r.Version == requested && !r.Yanked {
+			return r.Version, true
+		}
+	}
+	return "", false
 }
 
 func (s *Store) saveLocked() error {
@@ -269,7 +428,6 @@ func (s *Store) Publish(in PublishInput) (*Package, error) {
 		}
 	}
 	pkg.UpdatedAt = now
-	pkg.LatestVersion = in.Version
 	replaced := false
 	for i := range pkg.Releases {
 		if pkg.Releases[i].Version == in.Version {
@@ -281,6 +439,7 @@ func (s *Store) Publish(in PublishInput) (*Package, error) {
 	if !replaced {
 		pkg.Releases = append([]Release{rel}, pkg.Releases...)
 	}
+	pkg.LatestVersion = pickLatestVersion(pkg.Releases)
 	if err := s.saveLocked(); err != nil {
 		return nil, err
 	}
@@ -289,7 +448,6 @@ func (s *Store) Publish(in PublishInput) (*Package, error) {
 }
 
 func (s *Store) syncToNeonbase(in PublishInput, archiveKey string) {
-	// Upload .stash archive to Neonbase Object Storage bucket "stashes"
 	objURL := fmt.Sprintf("%s/storage/v1/object/stashes/%s", s.neonbaseURL, archiveKey)
 	req, err := http.NewRequest(http.MethodPost, objURL, bytes.NewReader(in.Pack.Archive))
 	if err == nil {
@@ -299,7 +457,6 @@ func (s *Store) syncToNeonbase(in PublishInput, archiveKey string) {
 		req.Header.Set("x-upsert", "true")
 		_, _ = (&http.Client{Timeout: 10 * time.Second}).Do(req)
 	}
-	// Upsert metadata row into Neonbase PostgreSQL REST API
 	meta, _ := json.Marshal(map[string]any{
 		"namespace":      in.Namespace,
 		"name":           in.Name,
@@ -368,6 +525,10 @@ func (s *Store) Get(ns, name string) (*Package, bool) {
 }
 
 func (s *Store) ReadBlob(ns, name, ver string) ([]byte, string, error) {
+	resolved, ok := s.ResolveVersion(ns, name, ver)
+	if ok {
+		ver = resolved
+	}
 	archiveKey := fmt.Sprintf("%s/%s/%s-%s.stash", ns, name, name, ver)
 	blobPath := filepath.Join(s.dataDir, "blobs", strings.ReplaceAll(archiveKey, "/", "_"))
 	data, err := os.ReadFile(blobPath)
