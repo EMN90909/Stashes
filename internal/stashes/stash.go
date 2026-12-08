@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	MaxStashBytes = 16 * 1024 * 1024
+	MaxStashBytes = 20 * 1024 * 1024
 	MaxStashFiles = 512
 )
 
@@ -189,6 +189,8 @@ func VerifyStashBytes(archive []byte) (int, string, error) {
 	defer gr.Close()
 	tr := tar.NewReader(io.LimitReader(gr, MaxStashBytes*2))
 	files := 0
+	hasManifest := false
+	hasNoqeriSource := false
 	for {
 		hdr, err := tr.Next()
 		if err == io.EOF {
@@ -200,14 +202,16 @@ func VerifyStashBytes(archive []byte) (int, string, error) {
 		if strings.Contains(hdr.Name, "..") || strings.HasPrefix(hdr.Name, "/") {
 			return 0, "", errors.New("unsafe path in stash archive")
 		}
+		if hdr.Name == "project.nqon" { hasManifest = true }
+		if strings.HasSuffix(hdr.Name, ".noqeri") { hasNoqeriSource = true }
 		files++
 		if files > MaxStashFiles {
 			return 0, "", errors.New("too many files in stash")
 		}
 	}
-	if files == 0 {
-		return 0, "", errors.New("empty stash archive")
-	}
+	if files == 0 { return 0, "", errors.New("empty stash archive") }
+	if !hasManifest { return 0, "", errors.New("stash must contain project.nqon") }
+	if !hasNoqeriSource { return 0, "", errors.New("stash must contain Noqeri source (.noqeri)") }
 	sum := sha256.Sum256(archive)
 	return files, "sha256:" + hex.EncodeToString(sum[:]), nil
 }
