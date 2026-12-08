@@ -35,6 +35,7 @@ func (s *Store) fetchNeonCatalogSQL() {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.packages = make(map[string]*Package)
 	for rows.Next() {
 		var namespace, name, license, description, category, repository, provider, owner, created, updated string
 		var version, archiveKey, integrity, entry, published sql.NullString
