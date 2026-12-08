@@ -3,7 +3,7 @@ WORKDIR /app
 COPY go.mod ./
 COPY cmd ./cmd
 COPY internal ./internal
-RUN go mod download
+RUN go mod tidy
 RUN go build -o /usr/local/bin/stashes ./cmd/stashes
 
 FROM debian:bookworm-slim
