@@ -36,10 +36,15 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/health", s.handleHealth)
 	s.mux.HandleFunc("/", s.handleIndex)
 	s.mux.HandleFunc("/publish", s.handlePublishPage)
+	s.mux.HandleFunc("/auth", func(w http.ResponseWriter, r *http.Request) { s.serveWebFile(w, "auth.html", "text/html; charset=utf-8") })
+	s.mux.HandleFunc("/packages", func(w http.ResponseWriter, r *http.Request) { s.serveWebFile(w, "packages.html", "text/html; charset=utf-8") })
 	s.mux.HandleFunc("/assets/", s.handleAssets)
 	s.mux.HandleFunc("/auth/github", s.handleGitHubLogin)
 	s.mux.HandleFunc("/auth/github/callback", s.handleGitHubCallback)
 	s.mux.HandleFunc("/api/v1/auth/github-dev", s.handleGitHubDevLogin)
+	s.mux.HandleFunc("/api/v1/auth/signup", s.handleAuthSignUp)
+	s.mux.HandleFunc("/api/v1/auth/signin", s.handleAuthSignIn)
+	s.mux.HandleFunc("/api/v1/auth/signout", s.handleAuthSignOut)
 	s.mux.HandleFunc("/api/v1/auth/logout", s.handleLogout)
 	s.mux.HandleFunc("/api/v1/me", s.handleMe)
 	s.mux.HandleFunc("/v1/search", s.handleSearch)
@@ -48,6 +53,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/v1/packages/", s.handleRegistryPackage)
 	s.mux.HandleFunc("/api/v1/packages", s.handlePackages)
 	s.mux.HandleFunc("/api/v1/packages/", s.handlePackageDetailOrDownload)
+	s.mux.HandleFunc("/api/v1/me/packages", s.handleUserPackages)
+	s.mux.HandleFunc("/api/v1/me/packages/", s.handleUpdatePackage)
 	s.mux.HandleFunc("/api/v1/publish", s.handlePublishAPI)
 	s.mux.HandleFunc("/v1/publish", s.handlePublishAPI)
 }
@@ -64,6 +71,9 @@ func (s *Server) currentUser(r *http.Request) (User, bool) {
 		if u, ok := s.store.LookupSession(tok); ok {
 			return u, true
 		}
+	}
+	if c, err := r.Cookie("stashes_access"); err == nil && c.Value != "" {
+		if u, ok := s.supabaseCurrentUser(c.Value); ok { return u, true }
 	}
 	if c, err := r.Cookie("stashes_session"); err == nil && c.Value != "" {
 		if u, ok := s.store.LookupSession(c.Value); ok {
@@ -340,6 +350,8 @@ func (s *Server) handlePublishAPI(w http.ResponseWriter, r *http.Request) {
 		RepositoryURL: cleanRepo,
 		Provider:      provider,
 		Actor:         user.Username,
+		OwnerAuthID:   user.AuthID,
+		OwnerEmail:    user.Email,
 		Pack:          pack,
 	})
 	if err != nil {
