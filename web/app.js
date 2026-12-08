@@ -165,6 +165,38 @@
     };
   }
 
+  async function navigate(url, push = true) {
+    if (!url || url.startsWith('http') || url.startsWith('#')) return;
+    const res = await fetch(url, { headers: { 'X-Stashes-Partial': '1' } });
+    if (!res.ok) { window.location.href = url; return; }
+    const html = await res.text();
+    const next = new DOMParser().parseFromString(html, 'text/html');
+    const shell = next.querySelector('.stashes-shell');
+    if (!shell) { window.location.href = url; return; }
+    document.querySelector('.stashes-shell')?.replaceWith(shell);
+    document.title = next.title || document.title;
+    if (push) history.pushState({}, '', url);
+    state.selected = null;
+    await loadMe();
+    if (document.getElementById('registry-results')) {
+      document.getElementById('registry-search')?.addEventListener('input', loadPackages);
+      document.getElementById('registry-sort')?.addEventListener('change', loadPackages);
+      await loadPackages();
+    }
+    initPublishForm();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.target === '_blank' || link.origin !== location.origin) return;
+    const url = new URL(link.href);
+    if (url.pathname === location.pathname && !url.search) return;
+    event.preventDefault();
+    navigate(url.pathname + url.search);
+  });
+  window.addEventListener('popstate', () => navigate(location.pathname + location.search, false));
+
   document.addEventListener('DOMContentLoaded', async () => {
     await loadMe();
     if (document.getElementById('registry-results')) {
