@@ -37,7 +37,8 @@ func (s *Store) fetchNeonCatalogSQL() {
 	defer s.mu.Unlock()
 	s.packages = make(map[string]*Package)
 	for rows.Next() {
-		var namespace, name, license, description, category, repository, provider, owner, ownerAuthID, ownerEmail, created, updated string
+		var namespace, name, license, description, category, repository, provider, owner, created, updated string
+		var ownerAuthID, ownerEmail sql.NullString
 		var version, archiveKey, integrity, entry, published sql.NullString
 		var bytes sql.NullInt64
 		var files sql.NullInt64
@@ -48,7 +49,7 @@ func (s *Store) fetchNeonCatalogSQL() {
 		pkg := s.packages[key]
 		if pkg == nil {
 			pkg = &Package{Namespace:namespace,Name:name,License:license,Description:description,Category:category,
-				RepositoryURL:repository,Provider:provider,OwnerGitHub:owner,OwnerAuthID:ownerAuthID,OwnerEmail:ownerEmail,CreatedAt:created,UpdatedAt:updated}
+				RepositoryURL:repository,Provider:provider,OwnerGitHub:owner,OwnerAuthID:ownerAuthID.String,OwnerEmail:ownerEmail.String,CreatedAt:created,UpdatedAt:updated}
 			s.packages[key] = pkg
 		}
 		if version.Valid {
