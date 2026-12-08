@@ -1,6 +1,7 @@
 FROM golang:1.22-bookworm AS build
 WORKDIR /app
 COPY go.mod ./
+COPY go.sum ./
 COPY cmd ./cmd
 COPY internal ./internal
 RUN go mod tidy
