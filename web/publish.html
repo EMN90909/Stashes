@@ -66,6 +66,7 @@
               <label for="pkg-repo">Public Repository URL (GitHub, GitLab, or Bitbucket)</label>
               <input id="pkg-repo" name="repository_url" type="url" placeholder="https://github.com/owner/repo" required />
             </div>
+            <div class="field-row"><label for="pkg-archive">Or upload an existing .stash archive (maximum 20 MB)</label><input id="pkg-archive" name="archive" type="file" accept=".stash,application/gzip"><small>Archives must contain project.nqon and Noqeri source files.</small></div>
             <div class="field-row">
               <label for="pkg-category">Category</label>
               <select id="pkg-category" name="category">
@@ -85,9 +86,9 @@
           <p class="registry-eyebrow">HOW IT WORKS</p>
           <h3>From Git repo to Neonbase .stash</h3>
           <ol class="publish-steps">
-            <li>Sign in with your GitHub account.</li>
+            <li>Create a Stashes account or sign in with Supabase Auth.</li>
             <li>Enter your package name, SPDX license, and description.</li>
-            <li>Paste any public GitHub, GitLab, or Bitbucket repository URL.</li>
+            <li>Paste a public GitHub, GitLab, or Bitbucket repository URL, or upload a prebuilt .stash archive.</li>
             <li>Stashes clones, packs a deterministic <code>.stash</code> archive, computes SHA-256, and stores it in Neonbase.</li>
           </ol>
           <div class="registry-command">
