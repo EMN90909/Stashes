@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -87,6 +88,7 @@ func PackDirectoryToStash(root, pkgName, version, license, description string) (
 	}
 	var items []fileItem
 	var entry string
+	var manifest []byte
 	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -115,6 +117,7 @@ func PackDirectoryToStash(root, pkgName, version, license, description string) (
 				entry = rel
 			}
 		}
+		if rel == "project.nqon" { manifest = append([]byte(nil), data...) }
 		items = append(items, fileItem{rel: rel, data: data})
 		return nil
 	})
@@ -176,6 +179,14 @@ func PackDirectoryToStash(root, pkgName, version, license, description string) (
 		Files:     len(items),
 		Entry:     entry,
 	}, nil
+}
+
+func validateProjectNqon(data []byte, pkgName, version, entry string, items []fileItem) error {
+ text := string(data)
+ if !regexp.MustCompile(`(?m)^\\s*name\\s*=\\s*"[^"]+"`).MatchString(text) || !regexp.MustCompile(`(?m)^\\s*version\\s*=\\s*"[^"]+"`).MatchString(text) { return errors.New("project.nqon must declare name and version") }
+ if !regexp.MustCompile(`(?m)^\\s*entry\\s*=\\s*"[^"]+\\.noqeri"`).MatchString(text) { return errors.New("project.nqon must declare a .noqeri entry") }
+ if entry == "" { return errors.New("Noqeri source entry is missing") }
+ return nil
 }
 
 func VerifyStashBytes(archive []byte) (int, string, error) {
