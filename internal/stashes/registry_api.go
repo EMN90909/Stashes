@@ -46,11 +46,12 @@ func (s *Server) handleRegistryPackage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	parts := strings.Split(strings.Trim(strings.TrimPrefix(r.URL.Path, "/v1/packages/"), "/"), "/")
-	if len(parts) != 3 {
+	if len(parts) != 3 && len(parts) != 4 {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error":"invalid package path"})
 		return
 	}
 	ns, name, ver := parts[0], parts[1], parts[2]
+	if len(parts) == 4 && parts[3] != "download" { writeJSON(w, http.StatusNotFound, map[string]string{"error":"invalid package path"}); return }
 	pkg, ok := s.store.Get(ns, name)
 	if !ok {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error":"package not found"})
