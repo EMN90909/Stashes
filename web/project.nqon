@@ -1,0 +1,9 @@
+name = "stashes-web"
+version = "0.1.0"
+entry = "stashes.noqeri"
+profile = "app"
+
+packages {
+    tern = "noqeri/tern@>"
+    components = "noqeri/components@>"
+}
