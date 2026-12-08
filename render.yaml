@@ -11,9 +11,7 @@ services:
     plan: free
     region: frankfurt
     envVars:
-      - key: NEONBASE_URL
-        value: https://ivxsznwzxsahsgwstgcn.supabase.co
-      - key: NEONBASE_SERVICE_KEY
+      - key: NEONBASE_DATABASE_URL
         sync: false
       - key: GITHUB_CLIENT_ID
         sync: false
