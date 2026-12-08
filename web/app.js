@@ -13,13 +13,13 @@
     const gate = document.getElementById('auth-gate');
     if (navAuth) {
       if (state.user) {
-        navAuth.innerHTML = `<span class="stashes-tag">@${esc(state.user.username)}</span><button id="btn-logout" class="btn-secondary">Sign out</button>`;
+        navAuth.innerHTML = `<a href="/packages" class="stashes-tag">Your packages</a><span class="stashes-tag">@${esc(state.user.username)}</span><button id="btn-logout" class="btn-secondary">Sign out</button>`;
         document.getElementById('btn-logout').onclick = async () => {
           await fetch('/api/v1/auth/logout', { method: 'POST' });
           await loadMe();
         };
       } else {
-        navAuth.innerHTML = `<a href="/auth/github" class="btn-gh">Sign in with GitHub</a>`;
+        navAuth.innerHTML = `<a href="/auth" class="btn-gh">Sign in with GitHub</a>`;
       }
     }
     if (gate) {
@@ -28,7 +28,7 @@
         gate.innerHTML = `<div><strong>Signed in as @${esc(state.user.username)}</strong><div style="font-size:12px;color:#526a70">Ready to import public repos and publish .stash archives to Neonbase.</div></div><span class="stashes-tag">GITHUB VERIFIED</span>`;
         if (submit) submit.disabled = false;
       } else {
-        gate.innerHTML = `<div><strong>GitHub sign-in required</strong><div style="font-size:12px;color:#526a70">Sign in with GitHub before publishing a .stash package.</div></div><a href="/auth/github" id="btn-signin-gh" class="btn-gh">Sign in with GitHub</a>`;
+        gate.innerHTML = `<div><strong>GitHub sign-in required</strong><div style="font-size:12px;color:#526a70">Sign in with GitHub before publishing a .stash package.</div></div><a href="/auth" id="btn-signin-gh" class="btn-gh">Sign in with GitHub</a>`;
         if (submit) submit.disabled = true;
       }
     }
@@ -149,6 +149,9 @@
         repository_url: document.getElementById('pkg-repo').value.trim(),
         category: document.getElementById('pkg-category').value,
       };
+      const file = document.getElementById('pkg-archive')?.files?.[0];
+      if (file && file.size > 20 * 1024 * 1024) { status.className = 'publish-status err'; status.textContent = 'Archive exceeds the 20 MB limit.'; return; }
+      if (file) { payload.archive_base64 = await new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onload=()=>resolve(String(reader.result).split(',')[1]); reader.onerror=reject; reader.readAsDataURL(file); }); }
       const res = await fetch('/api/v1/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -163,6 +166,22 @@
       status.className = 'publish-status ok';
       status.innerHTML = `Published <strong>${esc(data.package.namespace)}/${esc(data.package.name)}@${esc(data.package.latest_version)}</strong> (.stash). <a href="/">View in Directory →</a>`;
     };
+  }
+
+
+  function initAuthForm() {
+    const form=document.getElementById('auth-form'); if(!form)return;
+    let mode='signin'; const title=document.getElementById('auth-title'), submit=document.getElementById('auth-submit'), username=document.getElementById('username-wrap');
+    document.getElementById('tab-signin')?.addEventListener('click',()=>{mode='signin';document.getElementById('tab-signin').classList.add('active');document.getElementById('tab-signup').classList.remove('active');username.hidden=true;title.textContent='Sign in to publish.';submit.textContent='Sign in →';});
+    document.getElementById('tab-signup')?.addEventListener('click',()=>{mode='signup';document.getElementById('tab-signup').classList.add('active');document.getElementById('tab-signin').classList.remove('active');username.hidden=false;title.textContent='Create your Stashes account.';submit.textContent='Create account →';});
+    form.onsubmit=async(e)=>{e.preventDefault();const status=document.getElementById('auth-status');status.className='publish-status';status.textContent='Contacting Supabase…';const body={email:document.getElementById('auth-email').value,password:document.getElementById('auth-password').value};if(mode==='signup')body.username=document.getElementById('auth-username').value;const res=await fetch('/api/v1/auth/'+(mode==='signup'?'signup':'signin'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(!res.ok){status.className='publish-status err';status.textContent=data.error||'Authentication failed';return;}status.className='publish-status ok';status.textContent=data.message||'Signed in.';if(data.authenticated) setTimeout(()=>location.href='/publish',350);};
+  }
+  async function initPackages() {
+    const target=document.getElementById('user-packages'); if(!target)return;
+    if(!state.user){ document.getElementById('packages-gate').innerHTML='<div class="auth-gate"><strong>Sign in required</strong><a href="/auth" class="btn-gh">Sign in</a></div>'; return; }
+    const res=await fetch('/api/v1/me/packages'); if(!res.ok){target.textContent='Unable to load your packages.';return;} const data=await res.json();
+    target.innerHTML=(data.packages||[]).map(p=>'<form class="package-edit-card" data-ns="'+esc(p.namespace)+'" data-name="'+esc(p.name)+'"><div><strong>'+esc(p.namespace)+'/'+esc(p.name)+'</strong><span class="stashes-tag">v'+esc(p.latest_version)+'</span></div><label>Name<input name="name" value="'+esc(p.name)+'"></label><label>Version<input name="version" value="'+esc(p.latest_version)+'"></label><label>Description<textarea name="description">'+esc(p.description)+'</textarea></label><button class="btn-primary">Save metadata</button><span class="edit-status"></span></form>').join('')||'<div class="registry-empty"><strong>No packages yet.</strong><p><a href="/publish">Publish your first package →</a></p></div>';
+    target.querySelectorAll('.package-edit-card').forEach(form=>form.onsubmit=async e=>{e.preventDefault();const b=new FormData(form), status=form.querySelector('.edit-status');const res=await fetch('/api/v1/me/packages/'+encodeURIComponent(form.dataset.ns)+'/'+encodeURIComponent(form.dataset.name),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:b.get('name'),version:b.get('version'),description:b.get('description')})});const d=await res.json();status.textContent=res.ok?'Saved':'Error: '+(d.error||'update failed');});
   }
 
   async function navigate(url, push = true) {
@@ -184,6 +203,8 @@
       await loadPackages();
     }
     initPublishForm();
+    initAuthForm();
+    initPackages();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -205,5 +226,7 @@
       await loadPackages();
     }
     initPublishForm();
+    initAuthForm();
+    initPackages();
   });
 })();
