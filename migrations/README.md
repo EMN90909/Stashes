@@ -1,18 +1,7 @@
 # Stashes migrations
 
-Historical migration filenames, database objects and RPC identifiers retain their `nodules` names to preserve deployed database compatibility.
+Apply migrations/010_stashes_neon.sql to the Neon project before deploying the service. Stashes uses a direct PostgreSQL connection through NEONBASE_DATABASE_URL; it does not use Supabase REST, Supabase Storage, or a service-role key.
 
-Apply these files in numeric order to the Noqeri Supabase project:
+The older 001-009 migrations document the historical Nodules/Supabase control plane and are retained for compatibility and audit history. They are not required for a new Neon deployment.
 
-1. `001_nodules_catalog.sql` — package, release, dependency and publication metadata.
-2. `002_nodules_cache_cdn.sql` — immutable delivery metadata.
-3. `003_nodules_supabase_publish.sql` — RLS read policies, immutable `.ndl` bytes and token-gated RPCs.
-4. `004_nodules_index_description.sql` — catalog fields consumed by Noqeriweb.
-5. `005_nodules_extension_search_path.sql` — Supabase's `extensions.pgcrypto` lookup path.
-6. `006_nodules_semver_constraint.sql` — exact PostgreSQL-compatible SemVer check.
-7. `007_nodules_publish_privileges.sql` — restrict the publish RPC to the native API's anonymous token-checked route.
-8. `008_nodules_audit_privileges.sql` — remove direct API-role privileges from the internal publication audit table.
-
-Only the SHA-256 digest of a publish token is stored in
-`nodules_private.publish_tokens`. The token itself belongs in the Render secret
-environment and in the CLI environment as `NOQERI_REGISTRY_TOKEN`.
+Every release stores immutable metadata in stashes_releases and the compressed .stash bytes in stashes_release_objects. The CLI publish token is sent to the Stashes /v1/publish endpoint and is never stored in Neon by the registry service.
