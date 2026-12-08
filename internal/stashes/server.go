@@ -280,7 +280,7 @@ func (s *Server) handlePublishAPI(w http.ResponseWriter, r *http.Request) {
 		RepositoryURL string `json:"repository_url"`
 		ArchiveBase64 string `json:"archive_base64"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 24*1024*1024)).Decode(&req); err != nil {
+	if err := json.NewDecoder(io.LimitReader(r.Body, 32*1024*1024)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
 		return
 	}
