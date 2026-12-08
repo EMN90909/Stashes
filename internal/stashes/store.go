@@ -1,6 +1,7 @@
 package stashes
 
 import (
+	"database/sql"
 	"bytes"
 	"crypto/rand"
 	"encoding/hex"
@@ -74,6 +75,7 @@ type Store struct {
 	users         map[string]*User
 	sessions      map[string]User
 	publishTokens map[string]User
+	neonDB        *sql.DB
 }
 
 func NewStore(dataDir string) (*Store, error) {
@@ -91,6 +93,7 @@ func NewStore(dataDir string) (*Store, error) {
 		users:         make(map[string]*User),
 		sessions:      make(map[string]User),
 		publishTokens: make(map[string]User),
+		neonDB:        openNeonDatabase(),
 	}
 	if tok := firstNonEmpty(os.Getenv("STASHES_PUBLISH_TOKEN"), os.Getenv("NODULES_PUBLISH_TOKEN")); tok != "" {
 		s.publishTokens[tok] = User{GitHubID: "cli-token", Username: "noqeri-cli"}
@@ -122,7 +125,9 @@ func (s *Store) loadFromDatabase() error {
 		}
 	}
 	// 2. Hydrate live packages & releases from Neonbase PostgreSQL REST API if configured
-	if s.neonbaseURL != "" && s.neonbaseKey != "" {
+	if s.neonDB != nil {
+		s.fetchNeonCatalogSQL()
+	} else if s.neonbaseURL != "" && s.neonbaseKey != "" {
 		s.fetchNeonbaseCatalog()
 	}
 	return nil
@@ -383,7 +388,9 @@ func (s *Store) Publish(in PublishInput) (*Package, error) {
 		return nil, err
 	}
 
-	if s.neonbaseURL != "" && s.neonbaseKey != "" {
+	if s.neonDB != nil {
+		if err := s.publishNeonSQL(in, archiveKey); err != nil { return nil, err }
+	} else if s.neonbaseURL != "" && s.neonbaseKey != "" {
 		go s.syncToNeonbase(in, archiveKey)
 	}
 
@@ -532,5 +539,8 @@ func (s *Store) ReadBlob(ns, name, ver string) ([]byte, string, error) {
 	archiveKey := fmt.Sprintf("%s/%s/%s-%s.stash", ns, name, name, ver)
 	blobPath := filepath.Join(s.dataDir, "blobs", strings.ReplaceAll(archiveKey, "/", "_"))
 	data, err := os.ReadFile(blobPath)
+	if err != nil && s.neonDB != nil {
+		data, err = s.readNeonBlob(ns, name, ver)
+	}
 	return data, fmt.Sprintf("%s-%s.stash", name, ver), err
 }
