@@ -25,10 +25,10 @@
     if (gate) {
       const submit = document.getElementById('publish-submit');
       if (state.user) {
-        gate.innerHTML = `<div><strong>Signed in as @${esc(state.user.username)}</strong><div style="font-size:12px;color:#526a70">Ready to import public repos and publish .stash archives to Neonbase.</div></div><span class="stashes-tag">GITHUB VERIFIED</span>`;
+        gate.innerHTML = `<div><strong>Signed in as @${esc(state.user.username)}</strong><div style="font-size:12px;color:#526a70">Ready to import public repos and publish .stash archives to Neonbase.</div></div><span class="stashes-tag">SUPABASE VERIFIED</span>`;
         if (submit) submit.disabled = false;
       } else {
-        gate.innerHTML = `<div><strong>GitHub sign-in required</strong><div style="font-size:12px;color:#526a70">Sign in with GitHub before publishing a .stash package.</div></div><a href="/auth" id="btn-signin-gh" class="btn-gh">Sign in with GitHub</a>`;
+        gate.innerHTML = `<div><strong>Stashes sign-in required</strong><div style="font-size:12px;color:#526a70">Sign in with your Stashes account before publishing a .stash package.</div></div><a href="/auth" id="btn-signin-gh" class="btn-gh">Sign in with GitHub</a>`;
         if (submit) submit.disabled = true;
       }
     }
