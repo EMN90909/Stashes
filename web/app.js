@@ -39,13 +39,24 @@
   }
 
   async function loadPackages() {
+    const count = document.getElementById('registry-count');
+    const results = document.getElementById('registry-results');
     const q = (document.getElementById('registry-search')?.value || '').trim();
     const sort = document.getElementById('registry-sort')?.value || 'name';
     const cat = state.category === 'All' ? '' : state.category;
-    const res = await fetch(`/api/v1/packages?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&sort=${encodeURIComponent(sort)}`);
-    const data = await res.json();
-    state.packages = data.packages || [];
-    renderDirectory();
+    if (count) count.textContent = 'Loading the Neon catalog…';
+    if (results && !state.packages.length) results.innerHTML = '<div class="registry-loading"><span class="loading-orb"></span><strong>Loading stashes</strong><p>Reading package metadata and release integrity from Neon.</p></div>';
+    try {
+      const res = await fetch(`/api/v1/packages?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&sort=${encodeURIComponent(sort)}`);
+      if (!res.ok) throw new Error('catalog request failed');
+      const data = await res.json();
+      state.packages = data.packages || [];
+      renderDirectory();
+    } catch (error) {
+      if (count) count.textContent = 'Catalog unavailable';
+      if (results) results.innerHTML = '<div class="registry-empty registry-error"><strong>We could not load the catalog.</strong><p>Stashes is recovering the Neon connection. Refresh in a moment.</p><button class="btn-secondary" id="retry-catalog">Retry catalog</button></div>';
+      document.getElementById('retry-catalog')?.addEventListener('click', loadPackages);
+    }
   }
 
   function renderDirectory() {
