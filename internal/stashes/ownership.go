@@ -3,6 +3,7 @@ package stashes
 import (
   "fmt"
   "strings"
+  "time"
 )
 
 func (s *Store) UserPackages(authID string) []*Package {
@@ -30,4 +31,4 @@ func (s *Store) UpdatePackageMetadata(authID, ns, name, newName, description, ve
   if s.neonDB!=nil { if err:=s.updateNeonMetadata(authID,ns,name,p); err!=nil{return nil,err} }
   cp:=*p; return &cp,nil
 }
-func nowUTC() string { return timeNowUTC() }
+func nowUTC() string { return time.Now().UTC().Format(time.RFC3339) }
