@@ -43,6 +43,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/v1/auth/logout", s.handleLogout)
 	s.mux.HandleFunc("/api/v1/me", s.handleMe)
 	s.mux.HandleFunc("/v1/search", s.handleSearch)
+	s.mux.HandleFunc("/v1/index", s.handleRegistryIndex)
+	s.mux.HandleFunc("/v1/packages/", s.handleRegistryPackage)
 	s.mux.HandleFunc("/api/v1/packages", s.handlePackages)
 	s.mux.HandleFunc("/api/v1/packages/", s.handlePackageDetailOrDownload)
 	s.mux.HandleFunc("/api/v1/publish", s.handlePublishAPI)
