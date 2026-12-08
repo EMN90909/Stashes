@@ -134,11 +134,8 @@ func PackDirectoryToStash(root, pkgName, version, license, description string) (
 			break
 		}
 	}
-	if !hasManifest {
-		manifest := fmt.Sprintf("name = %q\nversion = %q\nlicense = %q\ndescription = %q\nentry = %q\n",
-			pkgName, version, license, description, entry)
-		items = append(items, fileItem{rel: "project.nqon", data: []byte(manifest)})
-	}
+	if !hasManifest { return nil, errors.New("repository must contain project.nqon with a Noqeri package manifest") }
+	if err := validateProjectNqon(manifest, entry); err != nil { return nil, err }
 	sort.Slice(items, func(i, j int) bool { return items[i].rel < items[j].rel })
 	if len(items) == 0 || len(items) > MaxStashFiles {
 		return nil, fmt.Errorf("invalid file count in stash: %d", len(items))
@@ -169,7 +166,7 @@ func PackDirectoryToStash(root, pkgName, version, license, description string) (
 	}
 	archive := buf.Bytes()
 	if len(archive) > MaxStashBytes {
-		return nil, errors.New("stash archive exceeds 16 MiB limit")
+		return nil, errors.New("stash archive exceeds 20 MiB limit")
 	}
 	sum := sha256.Sum256(archive)
 	return &StashPackResult{
@@ -181,7 +178,7 @@ func PackDirectoryToStash(root, pkgName, version, license, description string) (
 	}, nil
 }
 
-func validateProjectNqon(data []byte, pkgName, version, entry string, items []fileItem) error {
+func validateProjectNqon(data []byte, entry string) error {
  text := string(data)
  if !regexp.MustCompile(`(?m)^\\s*name\\s*=\\s*"[^"]+"`).MatchString(text) || !regexp.MustCompile(`(?m)^\\s*version\\s*=\\s*"[^"]+"`).MatchString(text) { return errors.New("project.nqon must declare name and version") }
  if !regexp.MustCompile(`(?m)^\\s*entry\\s*=\\s*"[^"]+\\.noqeri"`).MatchString(text) { return errors.New("project.nqon must declare a .noqeri entry") }
