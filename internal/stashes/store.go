@@ -19,6 +19,8 @@ import (
 )
 
 type User struct {
+	AuthID    string `json:"auth_id"`
+	Email     string `json:"email"`
 	GitHubID  string `json:"github_id"`
 	Username  string `json:"username"`
 	AvatarURL string `json:"avatar_url"`
@@ -46,6 +48,8 @@ type Package struct {
 	RepositoryURL string    `json:"repository_url"`
 	Provider      string    `json:"provider"`
 	OwnerGitHub   string    `json:"owner_github"`
+	OwnerAuthID   string    `json:"owner_auth_id"`
+	OwnerEmail    string    `json:"owner_email"`
 	LatestVersion string    `json:"latest_version"`
 	CreatedAt     string    `json:"created_at"`
 	UpdatedAt     string    `json:"updated_at"`
@@ -377,6 +381,8 @@ type PublishInput struct {
 	RepositoryURL string
 	Provider      string
 	Actor         string
+	OwnerAuthID   string
+	OwnerEmail    string
 	Pack          *StashPackResult
 }
 
@@ -429,6 +435,7 @@ func (s *Store) Publish(in PublishInput) (*Package, error) {
 		s.packages[key] = pkg
 	} else {
 		pkg.License = in.License
+		if in.OwnerAuthID != "" { pkg.OwnerAuthID = in.OwnerAuthID; pkg.OwnerEmail = in.OwnerEmail }
 		pkg.Description = in.Description
 		if in.RepositoryURL != "" {
 			pkg.RepositoryURL = in.RepositoryURL
