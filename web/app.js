@@ -1,5 +1,5 @@
 (function () {
-  let state = { packages: [], selected: null, category: 'All', user: null };
+  let state = { packages: [], selected: null, category: 'All', user: null, page: 1, perPage: 50, total: 0, totalPages: 1 };
 
   async function loadMe() {
     try {
@@ -47,13 +47,17 @@
     const q = (document.getElementById('registry-search')?.value || '').trim();
     const sort = document.getElementById('registry-sort')?.value || 'name';
     const cat = state.category === 'All' ? '' : state.category;
+    const page = state.page || 1;
     if (count) count.textContent = 'Loading the Neon catalog…';
     if (results && !state.packages.length) results.innerHTML = '<div class="registry-loading"><span class="loading-orb"></span><strong>Loading stashes</strong><p>Reading package metadata and release integrity from Neon.</p></div>';
     try {
-      const res = await fetch(`/api/v1/packages?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&sort=${encodeURIComponent(sort)}`);
+      const res = await fetch(`/api/v1/packages?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&sort=${encodeURIComponent(sort)}&page=${page}&per_page=${state.perPage}`);
       if (!res.ok) throw new Error('catalog request failed');
       const data = await res.json();
       state.packages = data.packages || [];
+      state.total = data.count || 0;
+      state.page = data.page || page;
+      state.totalPages = data.total_pages || 1;
       renderDirectory();
     } catch (error) {
       if (count) count.textContent = 'Catalog unavailable';
@@ -70,7 +74,7 @@
     if (!results) return;
 
     if (count) count.textContent = `${state.packages.length} STASHES INDEXED (.STASH)`;
-    if (resCount) resCount.textContent = `${state.packages.length} package${state.packages.length === 1 ? '' : 's'}`;
+    if (resCount) resCount.textContent = `${state.total} package${state.total === 1 ? '' : 's'} · page ${state.page} of ${state.totalPages}`;
 
     if (filters && filters.childElementCount === 0) {
       const cats = ['All', 'Data & Formats', 'AI & Compute', 'Web & Network', 'Security', 'Tooling', 'Libraries'];
@@ -78,6 +82,7 @@
       filters.querySelectorAll('.registry-filter').forEach(btn => {
         btn.onclick = () => {
           state.category = btn.dataset.cat;
+          state.page = 1;
           filters.querySelectorAll('.registry-filter').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === state.category)));
           loadPackages();
         };
@@ -109,14 +114,46 @@
     }).join('');
 
     results.querySelectorAll('.registry-item').forEach(btn => {
-      btn.onclick = () => {
-        state.selected = btn.dataset.id;
-        renderDirectory();
-      };
+      btn.onclick = () => openPackageModal(btn.dataset.id);
     });
 
     const pkg = state.packages.find(p => `${p.namespace}/${p.name}` === state.selected);
     if (pkg) renderDetails(pkg);
+    renderPagination();
+  }
+
+  function renderPagination() {
+    const nav = document.getElementById('registry-pagination');
+    if (!nav) return;
+    if (state.totalPages <= 1) { nav.innerHTML = ''; return; }
+    nav.innerHTML = '<button class="btn-secondary" data-page="prev" ' + (state.page <= 1 ? 'disabled' : '') + '>← Previous</button>' +
+      '<span>PAGE ' + state.page + ' / ' + state.totalPages + '</span>' +
+      '<button class="btn-secondary" data-page="next" ' + (state.page >= state.totalPages ? 'disabled' : '') + '>Next →</button>';
+    nav.querySelector('[data-page="prev"]')?.addEventListener('click', () => { state.page--; loadPackages(); });
+    nav.querySelector('[data-page="next"]')?.addEventListener('click', () => { state.page++; loadPackages(); });
+  }
+
+  function openPackageModal(id) {
+    const pkg = state.packages.find(p => p.namespace + '/' + p.name === id);
+    if (!pkg) return;
+    const modal = document.getElementById('package-modal');
+    const content = document.getElementById('package-modal-content');
+    if (!modal || !content) return;
+    const releases = (pkg.releases || []).map(rel => '<li><strong>v' + esc(rel.version) + '</strong><span>' + esc(rel.published_at || '') + '</span><small>' + esc(rel.archive_integrity || '') + ' · ' + (rel.bytes || 0) + ' bytes</small></li>').join('');
+    content.innerHTML = '<p class="registry-eyebrow">' + esc(pkg.category) + ' · ' + esc(pkg.license) + '</p>' +
+      '<h2 id="package-modal-title">' + esc(pkg.namespace) + '/' + esc(pkg.name) + '</h2>' +
+      '<p class="package-modal-description">' + esc(pkg.description || 'No description provided.') + '</p>' +
+      '<div class="package-modal-grid"><div><span class="package-modal-label">AUTHOR</span><strong>' + esc(pkg.owner_github || pkg.owner_email || pkg.provider || 'Noqeri community') + '</strong></div><div><span class="package-modal-label">LATEST</span><strong>v' + esc(pkg.latest_version) + '</strong></div><div><span class="package-modal-label">SOURCE</span><a href="' + esc(pkg.repository_url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(pkg.repository_url || 'Registry migration') + ' ↗</a></div></div>' +
+      '<div class="package-modal-release-head"><span>RELEASE HISTORY</span><span>' + (pkg.releases || []).length + ' versions</span></div><ol class="package-release-list">' + (releases || '<li>No releases yet.</li>') + '</ol>' +
+      '<a class="btn-primary package-modal-download" href="/api/v1/packages/' + encodeURIComponent(pkg.namespace) + '/' + encodeURIComponent(pkg.name) + '/' + encodeURIComponent(pkg.latest_version) + '/download">Download latest .stash →</a>';
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closePackageModal() {
+    const modal = document.getElementById('package-modal');
+    if (modal) modal.hidden = true;
+    document.body.classList.remove('modal-open');
   }
 
   function renderDetails(pkg) {
@@ -268,6 +305,8 @@
     initPublishForm();
     initAuthForm();
     initPackages();
+    document.querySelectorAll('[data-close-package]').forEach(el => el.addEventListener('click', closePackageModal));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePackageModal(); });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
