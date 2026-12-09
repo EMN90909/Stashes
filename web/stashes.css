@@ -336,3 +336,54 @@ body { color: var(--rg-ink); font-family: Inter, ui-sans-serif, system-ui, -appl
 @media (max-width: 960px) { .registry-layout, .publish-grid { grid-template-columns: 1fr; } .registry-filter-sidebar, .registry-details { position: static; } }
 @media (max-width: 640px) { .stashes-nav-inner { padding: 12px 16px; } .stashes-nav-links { gap: 18px; } .registry-hero-inner { padding-top: 58px; } .registry-hero h1 { font-size: clamp(48px, 16vw, 78px); } .registry-search-panel { box-shadow: 4px 4px 0 var(--rg-yellow); } .registry-section { padding-top: 52px; } .registry-details { padding: 20px; } }
 @media (prefers-reduced-motion: reduce) { .registry-item, .btn-gh, .btn-primary, .btn-secondary, .field-row input, .field-row select, .field-row textarea { transition: none; } }
+
+/* Noqeriweb brutalist typography, cinematic hero motion, and responsive browse */
+html, body { max-width: 100%; overflow-x: hidden; }
+:root { --brutal-font: Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", system-ui, sans-serif; }
+.registry-hero { position: relative; overflow: hidden; min-height: 650px; padding-bottom: 130px; isolation: isolate; }
+.registry-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .23; background-image: linear-gradient(rgba(21,25,31,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(21,25,31,.18) 1px, transparent 1px); background-size: 58px 58px; transform: perspective(600px) rotateX(58deg) scale(1.35) translateY(28%); transform-origin: bottom; animation: hero-grid-drift 18s linear infinite; }
+.registry-hero::after { content: ""; position: absolute; right: 8%; top: 18%; width: clamp(140px, 22vw, 300px); aspect-ratio: 1; border: 1px solid rgba(21,25,31,.2); background: var(--rg-yellow); mix-blend-mode: multiply; opacity: .35; z-index: -1; animation: hero-orbit 8s ease-in-out infinite alternate; }
+.registry-hero-inner { animation: hero-scene-arrive .9s cubic-bezier(.2,.7,.2,1) both; }
+.registry-hero h1, .registry-section-head h2, .registry-detail-name, .package-modal-panel h2 { font-family: var(--brutal-font); font-weight: 900; text-transform: uppercase; }
+.registry-hero h1 { max-width: 980px; }
+.registry-section { position: relative; z-index: 3; margin-top: -86px; padding-top: 34px; background: var(--rg-bg); border: 1px solid rgba(21,25,31,.1); box-shadow: 0 -18px 40px rgba(21,25,31,.06); }
+.registry-pagination { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:20px 0 0; font:800 11px ui-monospace, monospace; letter-spacing:.08em; }
+.registry-pagination .btn-secondary:disabled { opacity:.4; cursor:not-allowed; }
+.package-modal[hidden] { display:none; }
+.package-modal { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:20px; }
+.package-modal-scrim { position:absolute; inset:0; background:rgba(21,25,31,.58); backdrop-filter:blur(8px); }
+.package-modal-panel { position:relative; width:min(720px,100%); max-height:min(760px,calc(100vh - 40px)); overflow:auto; padding:clamp(24px,5vw,46px); background:var(--rg-white); border:1px solid var(--rg-ink); box-shadow:10px 10px 0 var(--rg-yellow); animation:modal-arrive .35s cubic-bezier(.2,.7,.2,1) both; }
+.package-modal-close { position:absolute; right:16px; top:12px; border:0; background:transparent; font:400 32px/1 system-ui; cursor:pointer; color:var(--rg-ink); }
+.package-modal-panel h2 { font-size:clamp(38px,7vw,72px); line-height:.9; letter-spacing:-.04em; margin:18px 0 12px; overflow-wrap:anywhere; }
+.package-modal-description { color:var(--rg-muted); max-width:58ch; }
+.package-modal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin:28px 0; background:var(--rg-border); border:1px solid var(--rg-border); }
+.package-modal-grid>div { display:grid; gap:7px; min-width:0; padding:16px; background:var(--rg-bg); }
+.package-modal-grid a { color:var(--rg-ink); overflow-wrap:anywhere; }
+.package-modal-label, .package-modal-release-head { font:800 10px ui-monospace,monospace; letter-spacing:.1em; color:var(--rg-muted); }
+.package-modal-release-head { display:flex; justify-content:space-between; border-top:1px solid var(--rg-border); padding-top:18px; }
+.package-release-list { display:grid; gap:8px; padding:16px 0 22px; margin:0; list-style:none; }
+.package-release-list li { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; padding:13px 14px; border:1px solid var(--rg-border); background:var(--rg-surface); }
+.package-release-list li span { justify-self:end; color:var(--rg-muted); font:600 11px ui-monospace,monospace; }
+.package-release-list li small { grid-column:1/-1; color:var(--rg-muted); font:500 10px ui-monospace,monospace; overflow-wrap:anywhere; }
+.package-modal-download { display:inline-flex; }
+body.modal-open { overflow:hidden; }
+@keyframes hero-scene-arrive { from { opacity:0; transform:translateY(22px) scale(1.03); } to { opacity:1; transform:none; } }
+@keyframes hero-grid-drift { from { background-position:0 0,0 0; } to { background-position:0 58px,58px 0; } }
+@keyframes hero-orbit { from { transform:translate3d(0,0,0) rotate(0deg); } to { transform:translate3d(-24px,20px,0) rotate(12deg); } }
+@keyframes modal-arrive { from { opacity:0; transform:translateY(18px) scale(.98); } to { opacity:1; transform:none; } }
+@media(max-width:760px) {
+  .registry-hero { min-height:620px; padding-bottom:108px; }
+  .registry-hero::after { right:-60px; top:28%; width:190px; }
+  .registry-hero::before { background-size:38px 38px; transform:perspective(500px) rotateX(60deg) scale(1.5) translateY(32%); }
+  .registry-section { margin-top:-66px; padding-top:26px; }
+  .registry-layout { width:100%; min-width:0; }
+  .registry-directory-main, .registry-results, .registry-item { min-width:0; max-width:100%; }
+  .registry-item { grid-template-columns:minmax(0,1fr); gap:10px; overflow-wrap:anywhere; }
+  .registry-item-meta { flex-direction:row; align-items:center; justify-content:space-between; }
+  .package-modal-grid { grid-template-columns:1fr; }
+  .package-modal-panel { max-height:calc(100vh - 24px); padding:24px 18px; box-shadow:6px 6px 0 var(--rg-yellow); }
+  .registry-pagination { flex-wrap:wrap; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .registry-hero::before, .registry-hero::after, .registry-hero-inner, .package-modal-panel { animation:none; }
+}
