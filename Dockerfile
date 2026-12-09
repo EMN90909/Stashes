@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim AS auth-view
+FROM ubuntu:24.04 AS auth-view
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3 libstdc++6 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 RUN curl -fsSL --retry 3 https://github.com/EMN90909/Noqeri/releases/download/v0.1.5.6/noqeri-sdk-v0.1.5.6-linux-x86_64.tar.gz -o /tmp/sdk.tar.gz && \

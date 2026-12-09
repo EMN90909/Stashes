@@ -28,6 +28,7 @@ func makeTempGitRepo(t *testing.T, name string) string {
 	repoDir := filepath.Join(t.TempDir(), name)
 	_ = os.MkdirAll(filepath.Join(repoDir, "src"), 0755)
 	_ = os.WriteFile(filepath.Join(repoDir, "src", "main.noqeri"), []byte("print(\""+name+" ready\")\n"), 0644)
+	if err := os.WriteFile(filepath.Join(repoDir, "project.nqon"), []byte("name = \""+name+"\"\nversion = \"1.0.0\"\nentry = \"src/main.noqeri\"\n"), 0644); err != nil { t.Fatal(err) }
 	for _, args := range [][]string{
 		{"init"},
 		{"config", "user.email", "test@noqeri.dev"},
@@ -188,4 +189,16 @@ func TestPublishRequiresGitHubAndImportsRepo(t *testing.T) {
 	if pubResp.StatusCode != http.StatusCreated {
 		t.Fatalf("expected 201 Created, got %d", pubResp.StatusCode)
 	}
+}
+
+func TestDevAuthDisabledByDefault(t *testing.T) {
+    t.Setenv("STASHES_ENABLE_DEV_AUTH", "")
+    _, ts := newTestServer(t)
+    defer ts.Close()
+    for _, route := range []string{"/auth/github", "/auth/github/callback", "/api/v1/auth/github-dev"} {
+        resp, err := http.Post(ts.URL+route, "application/json", bytes.NewBufferString("{}"))
+        if err != nil { t.Fatal(err) }
+        resp.Body.Close()
+        if resp.StatusCode != http.StatusNotFound { t.Fatalf("%s: expected 404, got %d", route, resp.StatusCode) }
+    }
 }

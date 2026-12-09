@@ -202,7 +202,7 @@
       username.hidden = !create;
       password.autocomplete = create ? 'new-password' : 'current-password';
       title.textContent = create ? 'Create your account.' : 'Welcome back.';
-      description.textContent = create ? 'Join the Noqeri ecosystem and share your work.' : 'Sign in to publish and manage your packages.';
+      if (description) description.textContent = create ? 'Join the Noqeri ecosystem and share your work.' : 'Sign in to publish and manage your packages.';
       submit.textContent = create ? 'Create account →' : 'Sign in →';
       status.textContent = '';
       status.className = 'publish-status';

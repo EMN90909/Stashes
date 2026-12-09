@@ -180,8 +180,8 @@ func PackDirectoryToStash(root, pkgName, version, license, description string) (
 
 func validateProjectNqon(data []byte, entry string) error {
  text := string(data)
- if !regexp.MustCompile(`(?m)^\\s*name\\s*=\\s*"[^"]+"`).MatchString(text) || !regexp.MustCompile(`(?m)^\\s*version\\s*=\\s*"[^"]+"`).MatchString(text) { return errors.New("project.nqon must declare name and version") }
- if !regexp.MustCompile(`(?m)^\\s*entry\\s*=\\s*"[^"]+\\.noqeri"`).MatchString(text) { return errors.New("project.nqon must declare a .noqeri entry") }
+ if !regexp.MustCompile(`(?m)^\s*name\s*=\s*"[^"]+"`).MatchString(text) || !regexp.MustCompile(`(?m)^\s*version\s*=\s*"[^"]+"`).MatchString(text) { return errors.New("project.nqon must declare name and version") }
+ if !regexp.MustCompile(`(?m)^\s*entry\s*=\s*"[^"]+\.noqeri"`).MatchString(text) { return errors.New("project.nqon must declare a .noqeri entry") }
  if entry == "" { return errors.New("Noqeri source entry is missing") }
  return nil
 }
