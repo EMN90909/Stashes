@@ -118,6 +118,8 @@ func (s *Server) handleAssets(w http.ResponseWriter, r *http.Request) {
 		ct = "text/css; charset=utf-8"
 	case strings.HasSuffix(name, ".js"):
 		ct = "application/javascript; charset=utf-8"
+	case strings.HasSuffix(name, ".svg"):
+		ct = "image/svg+xml"
 	case strings.HasSuffix(name, ".noqeri"):
 		ct = "text/plain; charset=utf-8"
 	}
