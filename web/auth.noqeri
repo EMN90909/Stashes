@@ -44,12 +44,12 @@ view {
             button id: "tab-signin" type: "button" class: "active" aria_pressed: "true" { "Sign in" }
             button id: "tab-signup" type: "button" aria_pressed: "false" { "Create account" }
           }
-          form id: "auth-form" method: "post" {
+          form id: "auth-form" method: "get" {
             div class: "auth-field" {
               label for: "auth-email" { "Email address" }
               input id: "auth-email" type: "email" required: "true" autocomplete: "email" placeholder: "you@example.com" {}
             }
-            div id: "username-wrap" class: "auth-field" hidden: "true" {
+            div id: "username-wrap" class: "auth-field" data_initial_hidden: "true" {
               label for: "auth-username" { "Username (optional)" }
               input id: "auth-username" type: "text" autocomplete: "username" placeholder: "your-handle" {}
             }

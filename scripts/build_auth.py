@@ -26,6 +26,12 @@ with tempfile.TemporaryDirectory() as tmp:
     markup = body[1]
     # Noqeri may emit its own script; Stashes uses the existing account API adapter.
     markup = re.sub(r"<script\b[^>]*>.*?</script>", "", markup, flags=re.S|re.I)
+    # Static compiler restricts methods to GET and does not allow hidden.
+    # Adapt only these fixed markers, before serving the existing POST JSON flow.
+    markup, form_count = re.subn(r'<form\b[^>]*\bid="auth-form"[^>]*>', lambda m: m[0].replace('method="get"', 'method="post"'), markup)
+    assert form_count == 1
+    markup, hidden_count = re.subn(r'data-initial-hidden="true"', 'hidden', markup)
+    assert hidden_count == 1
     class Check(HTMLParser):
         def __init__(self):
             super().__init__()
