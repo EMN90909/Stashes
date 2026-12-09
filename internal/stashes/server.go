@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -241,8 +242,18 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query().Get("q")
 	cat := r.URL.Query().Get("category")
 	sortBy := r.URL.Query().Get("sort")
-	pkgs := s.store.List(q, cat, sortBy)
-	writeJSON(w, http.StatusOK, map[string]any{"packages": pkgs, "count": len(pkgs)})
+	all := s.store.List(q, cat, sortBy)
+	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+	if page < 1 { page = 1 }
+	perPage, _ := strconv.Atoi(r.URL.Query().Get("per_page"))
+	if perPage < 1 || perPage > 50 { perPage = 50 }
+	start := (page - 1) * perPage
+	if start > len(all) { start = len(all) }
+	end := start + perPage
+	if end > len(all) { end = len(all) }
+	pages := (len(all) + perPage - 1) / perPage
+	if pages == 0 { pages = 1 }
+	writeJSON(w, http.StatusOK, map[string]any{"packages": all[start:end], "count": len(all), "page": page, "per_page": perPage, "total_pages": pages})
 }
 
 func (s *Server) handlePackages(w http.ResponseWriter, r *http.Request) {
