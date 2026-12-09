@@ -14,7 +14,9 @@ a = p.parse_args()
 web = a.web.resolve()
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    app = root / "main.noqeri"
+    source = root / "app"
+    source.mkdir()
+    app = source / "main.noqeri"
     app.write_text((web / "auth.noqeri").read_text(encoding="utf-8"), encoding="utf-8")
     subprocess.run([a.compiler, "build", str(app), str(root / "dist")], check=True)
     html = (root / "dist/index.html").read_text(encoding="utf-8")
