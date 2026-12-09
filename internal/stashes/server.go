@@ -68,14 +68,14 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 func (s *Server) currentUser(r *http.Request) (User, bool) {
 	if auth := r.Header.Get("Authorization"); strings.HasPrefix(auth, "Bearer ") {
 		tok := strings.TrimSpace(strings.TrimPrefix(auth, "Bearer "))
-		if u, ok := s.store.LookupSession(tok); ok {
+		if u, ok := s.store.LookupSession(tok); ok && os.Getenv("STASHES_ENABLE_DEV_AUTH") == "1" && os.Getenv("RENDER") != "true" {
 			return u, true
 		}
 	}
 	if c, err := r.Cookie("stashes_access"); err == nil && c.Value != "" {
 		if u, ok := s.supabaseCurrentUser(c.Value); ok { return u, true }
 	}
-	if c, err := r.Cookie("stashes_session"); err == nil && c.Value != "" {
+	if c, err := r.Cookie("stashes_session"); err == nil && c.Value != "" && os.Getenv("STASHES_ENABLE_DEV_AUTH") == "1" && os.Getenv("RENDER") != "true" {
 		if u, ok := s.store.LookupSession(c.Value); ok {
 			return u, true
 		}
@@ -132,6 +132,10 @@ func (s *Server) handleAssets(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleGitHubLogin(w http.ResponseWriter, r *http.Request) {
+	if os.Getenv("STASHES_ENABLE_DEV_AUTH") != "1" || os.Getenv("RENDER") == "true" {
+		http.NotFound(w, r)
+		return
+	}
 	clientID := os.Getenv("GITHUB_CLIENT_ID")
 	if clientID != "" {
 		redirect := fmt.Sprintf("https://github.com/login/oauth/authorize?client_id=%s&scope=read:user", url.QueryEscape(clientID))
@@ -147,6 +151,10 @@ func (s *Server) handleGitHubLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleGitHubCallback(w http.ResponseWriter, r *http.Request) {
+	if os.Getenv("STASHES_ENABLE_DEV_AUTH") != "1" || os.Getenv("RENDER") == "true" {
+		http.NotFound(w, r)
+		return
+	}
 	username := r.URL.Query().Get("user")
 	if username == "" {
 		username = "EMN90909"
@@ -173,6 +181,10 @@ func (s *Server) handleGitHubCallback(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleGitHubDevLogin(w http.ResponseWriter, r *http.Request) {
+	if os.Getenv("STASHES_ENABLE_DEV_AUTH") != "1" || os.Getenv("RENDER") == "true" {
+		http.NotFound(w, r)
+		return
+	}
 	if r.Method != http.MethodPost {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
 		return
@@ -206,6 +218,8 @@ func (s *Server) handleGitHubDevLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost { writeJSON(w, 405, map[string]string{"error":"method not allowed"}); return }
+	s.clearAuthCookie(w)
 	if c, err := r.Cookie("stashes_session"); err == nil {
 		s.store.DeleteSession(c.Value)
 	}

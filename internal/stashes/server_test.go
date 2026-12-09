@@ -144,6 +144,8 @@ func TestProviderValidation(t *testing.T) {
 }
 
 func TestPublishRequiresGitHubAndImportsRepo(t *testing.T) {
+	t.Setenv("STASHES_ENABLE_DEV_AUTH", "1")
+	t.Setenv("RENDER", "")
 	t.Setenv("STASHES_ALLOW_LOCAL_REPO", "1")
 	_, ts := newTestServer(t)
 	defer ts.Close()

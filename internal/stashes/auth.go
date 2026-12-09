@@ -64,11 +64,13 @@ func (s *Server) handleAuthSignIn(w http.ResponseWriter, r *http.Request) {
   if err:=json.NewDecoder(io.LimitReader(r.Body, 8192)).Decode(&body); err!=nil { writeJSON(w,400,map[string]string{"error":"invalid request"}); return }
   out,_,err:=s.supabaseRequest("token?grant_type=password",map[string]any{"email":strings.TrimSpace(body.Email),"password":body.Password}, "")
   if err!=nil { writeJSON(w,401,map[string]string{"error":err.Error()}); return }
+  if out.AccessToken == "" { writeJSON(w,502,map[string]string{"error":"Authentication provider returned no session"}); return }
   s.setAuthCookie(w,out.AccessToken)
   writeJSON(w,200,map[string]any{"authenticated":true,"email":out.User.Email})
 }
 
 func (s *Server) handleAuthSignOut(w http.ResponseWriter, r *http.Request) {
+  if r.Method != http.MethodPost { writeJSON(w,405,map[string]string{"error":"method not allowed"}); return }
   s.clearAuthCookie(w)
   if c,err:=r.Cookie("stashes_session"); err==nil { s.store.DeleteSession(c.Value) }
   writeJSON(w,200,map[string]any{"authenticated":false})

@@ -2,9 +2,12 @@
   let state = { packages: [], selected: null, category: 'All', user: null };
 
   async function loadMe() {
-    const res = await fetch('/api/v1/me');
-    const data = await res.json();
-    state.user = data.authenticated ? data.user : null;
+    try {
+      const res = await fetch('/api/v1/me');
+      if (!res.ok) throw new Error('Session unavailable');
+      const data = await res.json();
+      state.user = data.authenticated ? data.user : null;
+    } catch (_) { state.user = null; }
     renderAuth();
   }
 
@@ -15,20 +18,20 @@
       if (state.user) {
         navAuth.innerHTML = `<a href="/packages" class="stashes-tag">Your packages</a><span class="stashes-tag">@${esc(state.user.username)}</span><button id="btn-logout" class="btn-secondary">Sign out</button>`;
         document.getElementById('btn-logout').onclick = async () => {
-          await fetch('/api/v1/auth/logout', { method: 'POST' });
+          await fetch('/api/v1/auth/signout', { method: 'POST' });
           await loadMe();
         };
       } else {
-        navAuth.innerHTML = `<a href="/auth" class="btn-gh">Sign in with GitHub</a>`;
+        navAuth.innerHTML = `<a href="/auth" class="btn-gh">Sign in</a>`;
       }
     }
     if (gate) {
       const submit = document.getElementById('publish-submit');
       if (state.user) {
-        gate.innerHTML = `<div><strong>Signed in as @${esc(state.user.username)}</strong><div style="font-size:12px;color:#526a70">Ready to import public repos and publish .stash archives to Neonbase.</div></div><span class="stashes-tag">SUPABASE VERIFIED</span>`;
+        gate.innerHTML = `<div><strong>Signed in as @${esc(state.user.username)}</strong><div style="font-size:12px;color:#526a70">Ready to import public repos and publish .stash archives to Neonbase.</div></div><span class="stashes-tag">SIGNED IN</span>`;
         if (submit) submit.disabled = false;
       } else {
-        gate.innerHTML = `<div><strong>Stashes sign-in required</strong><div style="font-size:12px;color:#526a70">Sign in with your Stashes account before publishing a .stash package.</div></div><a href="/auth" id="btn-signin-gh" class="btn-gh">Sign in with GitHub</a>`;
+        gate.innerHTML = `<div><strong>Stashes sign-in required</strong><div style="font-size:12px;color:#526a70">Sign in with your Stashes account before publishing a .stash package.</div></div><a href="/auth" id="btn-signin-gh" class="btn-gh">Sign in</a>`;
         if (submit) submit.disabled = true;
       }
     }
@@ -181,11 +184,60 @@
 
 
   function initAuthForm() {
-    const form=document.getElementById('auth-form'); if(!form)return;
-    let mode='signin'; const title=document.getElementById('auth-title'), submit=document.getElementById('auth-submit'), username=document.getElementById('username-wrap');
-    document.getElementById('tab-signin')?.addEventListener('click',()=>{mode='signin';document.getElementById('tab-signin').classList.add('active');document.getElementById('tab-signup').classList.remove('active');username.hidden=true;title.textContent='Sign in to publish.';submit.textContent='Sign in →';});
-    document.getElementById('tab-signup')?.addEventListener('click',()=>{mode='signup';document.getElementById('tab-signup').classList.add('active');document.getElementById('tab-signin').classList.remove('active');username.hidden=false;title.textContent='Create your Stashes account.';submit.textContent='Create account →';});
-    form.onsubmit=async(e)=>{e.preventDefault();const status=document.getElementById('auth-status');status.className='publish-status';status.textContent='Contacting Supabase…';const body={email:document.getElementById('auth-email').value,password:document.getElementById('auth-password').value};if(mode==='signup')body.username=document.getElementById('auth-username').value;const res=await fetch('/api/v1/auth/'+(mode==='signup'?'signup':'signin'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(!res.ok){status.className='publish-status err';status.textContent=data.error||'Authentication failed';return;}status.className='publish-status ok';status.textContent=data.message||'Signed in.';if(data.authenticated) setTimeout(()=>location.href='/publish',350);};
+    const form = document.getElementById('auth-form');
+    if (!form) return;
+    const signin = document.getElementById('tab-signin'), signup = document.getElementById('tab-signup');
+    const title = document.getElementById('auth-title'), description = document.getElementById('auth-description');
+    const submit = document.getElementById('auth-submit'), username = document.getElementById('username-wrap');
+    const password = document.getElementById('auth-password'), status = document.getElementById('auth-status');
+    let mode = 'signin', pending = false;
+    function setMode(next) {
+      if (pending) return;
+      mode = next;
+      const create = mode === 'signup';
+      signin.classList.toggle('active', !create);
+      signup.classList.toggle('active', create);
+      signin.setAttribute('aria-pressed', String(!create));
+      signup.setAttribute('aria-pressed', String(create));
+      username.hidden = !create;
+      password.autocomplete = create ? 'new-password' : 'current-password';
+      title.textContent = create ? 'Create your account.' : 'Welcome back.';
+      description.textContent = create ? 'Join the Noqeri ecosystem and share your work.' : 'Sign in to publish and manage your packages.';
+      submit.textContent = create ? 'Create account →' : 'Sign in →';
+      status.textContent = '';
+      status.className = 'publish-status';
+    }
+    signin.addEventListener('click', () => setMode('signin'));
+    signup.addEventListener('click', () => setMode('signup'));
+    setMode(new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'signin');
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (pending) return;
+      pending = true;
+      const create = mode === 'signup';
+      const body = {email: document.getElementById('auth-email').value.trim(), password: password.value};
+      if (create) body.username = document.getElementById('auth-username').value.trim();
+      submit.disabled = signin.disabled = signup.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      status.className = 'publish-status';
+      status.textContent = create ? 'Creating your account…' : 'Signing in…';
+      try {
+        const res = await fetch('/api/v1/auth/' + mode, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Authentication failed. Please try again.');
+        status.className = 'publish-status ok';
+        status.textContent = data.message || 'Signed in.';
+        password.value = '';
+        if (data.authenticated) { location.assign('/publish'); return; }
+      } catch (error) {
+        status.className = 'publish-status err';
+        status.textContent = error instanceof TypeError ? 'Unable to connect. Check your connection and try again.' : error.message;
+      } finally {
+        pending = false;
+        submit.disabled = signin.disabled = signup.disabled = false;
+        form.removeAttribute('aria-busy');
+      }
+    };
   }
   async function initPackages() {
     const target=document.getElementById('user-packages'); if(!target)return;
