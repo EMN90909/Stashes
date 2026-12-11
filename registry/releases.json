@@ -304,6 +304,37 @@
         "noqeri/json": ">=1.0.0"
       },
       "bytes": 34267
+    },
+    {
+      "package": "noqeri/tern",
+      "version": "0.3.0",
+      "archive": "distribution/noqeri-tern-0.3.0.ndl",
+      "archiveIntegrity": "sha256:064434bdf31af051abb995013124c1aa205075e06678d5e384aa20a53852ec19",
+      "entry": "src/tern.noqeri",
+      "dependencies": {
+        "noqeri/http": "1.0.0",
+        "noqeri/json": "1.0.0",
+        "noqeri/web": "1.0.0"
+      },
+      "bytes": 106524
+    },
+    {
+      "package": "noqeri/rill",
+      "version": "0.1.0",
+      "archive": "distribution/noqeri-rill-0.1.0.ndl",
+      "archiveIntegrity": "sha256:70c44f86741321c63a7862e71bc1c68bd4fab3fe169149a84ccadd9535f40e86",
+      "entry": "src/rill.noqeri",
+      "dependencies": {},
+      "bytes": 102940
+    },
+    {
+      "package": "noqeri/spool",
+      "version": "0.1.0",
+      "archive": "distribution/noqeri-spool-0.1.0.ndl",
+      "archiveIntegrity": "sha256:c15b18bde1c51bef2338b7e767fd25f136ea41a64eeb6cfcba60ff5f7f2ca540",
+      "entry": "src/spool.noqeri",
+      "dependencies": {},
+      "bytes": 103964
     }
   ]
 }

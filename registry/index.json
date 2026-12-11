@@ -437,6 +437,14 @@
           "entry": "src/tern.noqeri",
           "downloads": 0,
           "yanked": false
+        },
+        {
+          "version": "0.3.0",
+          "archive": "distribution/noqeri-tern-0.3.0.ndl",
+          "archiveIntegrity": "sha256:064434bdf31af051abb995013124c1aa205075e06678d5e384aa20a53852ec19",
+          "entry": "src/tern.noqeri",
+          "downloads": 0,
+          "yanked": false
         }
       ]
     },
@@ -499,6 +507,38 @@
           "archive": "distribution/noqeri-noqlx-1.0.0.ndl",
           "archiveIntegrity": "sha256:fd94cfb295c73ea70e8d6627a1d1a03dae7f7c0fb4cdd2dde712c4da72bf3d96",
           "entry": "src/noqlx.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "rill",
+      "description": "Bounded cooperative task runtime, channels, synchronization, timers, I/O and cancellation.",
+      "repository": "https://github.com/EMN90909/Rill",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "archive": "distribution/noqeri-rill-0.1.0.ndl",
+          "archiveIntegrity": "sha256:70c44f86741321c63a7862e71bc1c68bd4fab3fe169149a84ccadd9535f40e86",
+          "entry": "src/rill.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "spool",
+      "description": "Durable workflow state, scheduled automation, retry policy, admission and graceful shutdown.",
+      "repository": "https://github.com/EMN90909/Spool",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "archive": "distribution/noqeri-spool-0.1.0.ndl",
+          "archiveIntegrity": "sha256:c15b18bde1c51bef2338b7e767fd25f136ea41a64eeb6cfcba60ff5f7f2ca540",
+          "entry": "src/spool.noqeri",
           "downloads": 0,
           "yanked": false
         }
