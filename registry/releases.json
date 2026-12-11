@@ -277,6 +277,33 @@
       "entry": "src/noqeriweb.noqeri",
       "dependencies": {},
       "bytes": 3095
+    },
+    {
+      "package": "noqeri/scurry",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-scurry-1.0.0.ndl",
+      "archiveIntegrity": "sha256:78c5af20264896698f4fe2aa82fa132dd3b354d85d6c5be63ed5aaaa7f2f206f",
+      "entry": "src/scurry.noqeri",
+      "dependencies": {
+        "noqeri/http": ">=1.0.0",
+        "noqeri/json": ">=1.0.0",
+        "noqeri/fs": ">=1.0.0",
+        "noqeri/crypto": ">=1.0.0"
+      },
+      "bytes": 28430
+    },
+    {
+      "package": "noqeri/noqlx",
+      "version": "1.0.0",
+      "archive": "distribution/noqeri-noqlx-1.0.0.ndl",
+      "archiveIntegrity": "sha256:fd94cfb295c73ea70e8d6627a1d1a03dae7f7c0fb4cdd2dde712c4da72bf3d96",
+      "entry": "src/noqlx.noqeri",
+      "dependencies": {
+        "noqeri/sqlite": ">=1.0.0",
+        "noqeri/net": ">=1.0.0",
+        "noqeri/json": ">=1.0.0"
+      },
+      "bytes": 34267
     }
   ]
 }

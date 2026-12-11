@@ -471,6 +471,38 @@
           "yanked": false
         }
       ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "scurry",
+      "description": "Minimalist zero-GC Express-5-ergonomic HTTP/1.1 & middleware micro-framework powered by C11 epoll, Rust no_std SIMD, Zig deadlines, Rill, Leash, and Loom LLVM AOT.",
+      "repository": "https://github.com/EMN90909/Tern",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-scurry-1.0.0.ndl",
+          "archiveIntegrity": "sha256:78c5af20264896698f4fe2aa82fa132dd3b354d85d6c5be63ed5aaaa7f2f206f",
+          "entry": "src/scurry.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
+    },
+    {
+      "namespace": "noqeri",
+      "name": "noqlx",
+      "description": "Unified zero-GC PostgreSQL v3 wire and SQLite WAL async database connector & pool with Rill deadlines, Leash scoped transactions, Etch QueryAs<T>, and .noeql validation.",
+      "repository": "https://github.com/EMN90909/NoeQLx",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "archive": "distribution/noqeri-noqlx-1.0.0.ndl",
+          "archiveIntegrity": "sha256:fd94cfb295c73ea70e8d6627a1d1a03dae7f7c0fb4cdd2dde712c4da72bf3d96",
+          "entry": "src/noqlx.noqeri",
+          "downloads": 0,
+          "yanked": false
+        }
+      ]
     }
   ]
 }
