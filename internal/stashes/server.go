@@ -86,7 +86,7 @@ func (s *Server) currentUser(r *http.Request) (User, bool) {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "service": "stashes", "format": ".stash"})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "service": "stashes", "format": ".stash", "immutableReleases": s.store.neonDB != nil})
 }
 
 func (s *Server) serveWebFile(w http.ResponseWriter, name, contentType string) {
@@ -361,7 +361,8 @@ func (s *Server) handlePublishAPI(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 			return
 		}
-		pack = &StashPackResult{Archive: raw, Integrity: integrity, Bytes: int64(len(raw)), Files: files, Entry: entry}
+		if official {if err:=verifyOfficialManifest(raw,ns+"/"+name,ver);err!=nil{writeJSON(w,400,map[string]string{"error":err.Error()});return}}
+        pack = &StashPackResult{Archive: raw, Integrity: integrity, Bytes: int64(len(raw)), Files: files, Entry: entry}
 	} else if cleanRepo != "" {
 		var err error
 		pack, provider, err = ImportPublicRepoToStash(cleanRepo, ns+"/"+name, ver, lic, desc)

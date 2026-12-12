@@ -362,9 +362,6 @@ func (s *Store) LookupSession(tok string) (User, bool) {
 	if u, ok := s.sessions[tok]; ok {
 		return u, true
 	}
-	if u, ok := s.publishTokens[tok]; ok {
-		return u, true
-	}
 	return User{}, false
 }
 

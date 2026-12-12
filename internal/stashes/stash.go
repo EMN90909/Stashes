@@ -215,3 +215,20 @@ func inspectStashBytes(archive []byte) (int,string,string,error) {
  if files==0||entry==""||!names[entry]{return fail("manifest entry missing")}
  sum:=sha256.Sum256(archive);return files,"sha256:"+hex.EncodeToString(sum[:]),entry,nil
 }
+
+func verifyOfficialManifest(archive []byte, identity, version string) error {
+ gr,err:=gzip.NewReader(bytes.NewReader(archive));if err!=nil{return err};defer gr.Close()
+ tr:=tar.NewReader(io.LimitReader(gr,MaxStashBytes*2+1024*1024))
+ for {
+   h,e:=tr.Next();if e==io.EOF{break};if e!=nil{return e}
+   if h.Name!="project.nqon"{continue}
+   if h.Size>65536{return errors.New("manifest too large")}
+   raw,e:=io.ReadAll(tr);if e!=nil{return e}
+   for _,f:=range []struct{key,value string}{{"name",identity},{"version",version}} {
+     m:=regexp.MustCompile("(?m)^[ \\t]*"+f.key+"[ \\t]*=[ \\t]*\"([^\"]+)\"[ \\t]*$").FindAllStringSubmatch(string(raw),-1)
+     if len(m)!=1||m[0][1]!=f.value{return fmt.Errorf("official manifest %s does not match release",f.key)}
+   }
+   return nil
+ }
+ return errors.New("official manifest missing")
+}
