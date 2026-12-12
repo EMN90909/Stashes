@@ -2,6 +2,7 @@ package stashes
 
 import (
 	"database/sql"
+ "errors"
 	"os"
 	"strings"
 
@@ -62,41 +63,21 @@ func (s *Store) fetchNeonCatalogSQL() {
 }
 
 func (s *Store) publishNeonSQL(in PublishInput, archiveKey string) error {
-	if s.neonDB == nil { return nil }
-	tx, err := s.neonDB.Begin()
-	if err != nil { return err }
-	defer tx.Rollback()
-
-	_, err = tx.Exec(`
-		insert into stashes_packages(namespace,name,license,description,category,repository_url,provider,owner_github_id,owner_auth_id,owner_email)
-		values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-		on conflict(namespace,name) do update set license=excluded.license,description=excluded.description,
-		  category=excluded.category,repository_url=excluded.repository_url,provider=excluded.provider,
-		  owner_github_id=excluded.owner_github_id,updated_at=now()`,
-		in.Namespace,in.Name,in.License,in.Description,firstNonEmpty(in.Category,"Libraries"),in.RepositoryURL,in.Provider,in.Actor,in.OwnerAuthID,in.OwnerEmail)
-	if err != nil { return err }
-
-	_, err = tx.Exec(`
-		insert into stashes_releases(namespace,name,version,archive_key,archive_integrity,entry,bytes,files)
-		values($1,$2,$3,$4,$5,$6,$7,$8)
-		on conflict(namespace,name,version) do update set archive_key=excluded.archive_key,
-		  archive_integrity=excluded.archive_integrity,entry=excluded.entry,bytes=excluded.bytes,files=excluded.files,yanked=false`,
-		in.Namespace,in.Name,in.Version,archiveKey,in.Pack.Integrity,in.Pack.Entry,in.Pack.Bytes,in.Pack.Files)
-	if err != nil { return err }
-
-	_, err = tx.Exec(`
-		insert into stashes_release_objects(namespace,name,version,archive_bytes)
-		values($1,$2,$3,$4)
-		on conflict(namespace,name,version) do update set archive_bytes=excluded.archive_bytes`,
-		in.Namespace,in.Name,in.Version,in.Pack.Archive)
-	if err != nil { return err }
-
-	_, err = tx.Exec(`
-		insert into stashes_publication_events(namespace,name,version,archive_integrity,provider,actor)
-		values($1,$2,$3,$4,$5,$6)`,
-		in.Namespace,in.Name,in.Version,in.Pack.Integrity,in.Provider,in.Actor)
-	if err != nil { return err }
-	return tx.Commit()
+ if s.neonDB==nil{return errors.New("database unavailable")}
+ tx,err:=s.neonDB.Begin();if err!=nil{return err};defer tx.Rollback()
+ _,err=tx.Exec(`insert into stashes_packages(namespace,name,license,description,category,repository_url,provider,owner_github_id,owner_auth_id,owner_email)
+ values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict(namespace,name) do nothing`,in.Namespace,in.Name,in.License,in.Description,firstNonEmpty(in.Category,"Libraries"),in.RepositoryURL,in.Provider,in.Actor,in.OwnerAuthID,in.OwnerEmail)
+ if err!=nil{return err}
+ var owner sql.NullString
+ if err=tx.QueryRow(`select owner_auth_id from stashes_packages where namespace=$1 and name=$2 for update`,in.Namespace,in.Name).Scan(&owner);err!=nil{return err}
+ if owner.String!=""&&owner.String!=in.OwnerAuthID&&!(in.OwnerAuthID=="publisher:noqeri"&&in.Namespace=="noqeri"){return ErrPackageOwner}
+ result,err:=tx.Exec(`insert into stashes_releases(namespace,name,version,archive_key,archive_integrity,entry,bytes,files)
+ values($1,$2,$3,$4,$5,$6,$7,$8) on conflict(namespace,name,version) do nothing`,in.Namespace,in.Name,in.Version,archiveKey,in.Pack.Integrity,in.Pack.Entry,in.Pack.Bytes,in.Pack.Files)
+ if err!=nil{return err}
+ affected,err:=result.RowsAffected();if err!=nil{return err};if affected!=1{return ErrImmutableRelease}
+ _,err=tx.Exec(`insert into stashes_release_objects(namespace,name,version,archive_bytes) values($1,$2,$3,$4)`,in.Namespace,in.Name,in.Version,in.Pack.Archive);if err!=nil{return err}
+ _,err=tx.Exec(`insert into stashes_publication_events(namespace,name,version,archive_integrity,provider,actor) values($1,$2,$3,$4,$5,$6)`,in.Namespace,in.Name,in.Version,in.Pack.Integrity,in.Provider,in.Actor);if err!=nil{return err}
+ return tx.Commit()
 }
 
 func (s *Store) readNeonBlob(ns, name, version string) ([]byte, error) {
@@ -111,13 +92,8 @@ func (s *Store) readNeonBlob(ns, name, version string) ([]byte, error) {
 }
 
 
-func (s *Store) updateNeonMetadata(authID, ns, oldName string, p *Package) error {
- if s.neonDB == nil { return nil }
- tx,err:=s.neonDB.Begin(); if err!=nil{return err}; defer tx.Rollback()
- if _,err=tx.Exec(`update stashes_packages set name=$1,description=$2,updated_at=now() where namespace=$3 and name=$4 and owner_auth_id=$5`,p.Name,p.Description,ns,oldName,authID); err!=nil{return err}
- if len(p.Releases)==1 && p.Releases[0].Version!="" {
-   if _,err=tx.Exec(`update stashes_releases set name=$1,version=$2 where namespace=$3 and name=$4`,p.Name,p.Releases[0].Version,ns,oldName); err!=nil{return err}
-   if _,err=tx.Exec(`update stashes_release_objects set name=$1,version=$2 where namespace=$3 and name=$4`,p.Name,p.Releases[0].Version,ns,oldName); err!=nil{return err}
- }
- return tx.Commit()
+func (s *Store) updateNeonMetadata(authID,ns,oldName string,p *Package) error {
+ if s.neonDB==nil{return nil}
+ result,err:=s.neonDB.Exec(`update stashes_packages set description=$1,updated_at=now() where namespace=$2 and name=$3 and owner_auth_id=$4`,p.Description,ns,oldName,authID)
+ if err!=nil{return err};rows,err:=result.RowsAffected();if err!=nil{return err};if rows!=1{return ErrPackageOwner};return nil
 }

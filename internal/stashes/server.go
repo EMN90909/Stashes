@@ -3,6 +3,7 @@ package stashes
 import (
 	"encoding/base64"
 	"encoding/json"
+ "errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -293,8 +294,13 @@ func (s *Server) handlePublishAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	user, ok := s.currentUser(r)
-	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "GitHub sign-in required to publish a .stash package"})
+ official:=false
+ if !ok && strings.HasPrefix(r.Header.Get("Authorization"),"Bearer ") {
+    user,ok=s.store.officialPublisher(strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"),"Bearer ")))
+    official=ok
+ }
+ if !ok {
+        writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "authenticated publisher required"})
 		return
 	}
 	var req struct {
@@ -325,6 +331,7 @@ func (s *Server) handlePublishAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	ns = strings.ToLower(ns)
 	name := strings.ToLower(rawName)
+ if official && (ns!="noqeri"||req.ArchiveBase64=="") {writeJSON(w,403,map[string]string{"error":"official token requires a noqeri namespace archive"});return}
 	if !validIdent.MatchString(ns) || !validIdent.MatchString(name) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name must be lowercase alphanumeric/hyphen (e.g. my-lib or user/my-lib)"})
 		return
@@ -349,12 +356,12 @@ func (s *Server) handlePublishAPI(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid base64 archive"})
 			return
 		}
-		files, integrity, err := VerifyStashBytes(raw)
+		files, integrity, entry, err := inspectStashBytes(raw)
 		if err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 			return
 		}
-		pack = &StashPackResult{Archive: raw, Integrity: integrity, Bytes: int64(len(raw)), Files: files, Entry: "src/main.noqeri"}
+		pack = &StashPackResult{Archive: raw, Integrity: integrity, Bytes: int64(len(raw)), Files: files, Entry: entry}
 	} else if cleanRepo != "" {
 		var err error
 		pack, provider, err = ImportPublicRepoToStash(cleanRepo, ns+"/"+name, ver, lic, desc)
@@ -382,10 +389,12 @@ func (s *Server) handlePublishAPI(w http.ResponseWriter, r *http.Request) {
 		Pack:          pack,
 	})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		return
-	}
-	writeJSON(w, http.StatusCreated, map[string]any{
+        if errors.Is(err,ErrImmutableRelease){writeJSON(w,409,map[string]string{"error":"immutable release already exists"});return}
+        if errors.Is(err,ErrPackageOwner){writeJSON(w,403,map[string]string{"error":"package belongs to another publisher"});return}
+        writeJSON(w, http.StatusInternalServerError, map[string]string{"error":"publication failed"})
+        return
+    }
+    writeJSON(w, http.StatusCreated, map[string]any{
 		"ok":      true,
 		"package": pkg,
 		"stash":   fmt.Sprintf("/api/v1/packages/%s/%s/%s/download", ns, name, ver),

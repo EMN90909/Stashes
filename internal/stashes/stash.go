@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+ "path"
 	"regexp"
 	"sort"
 	"strings"
@@ -186,40 +187,31 @@ func validateProjectNqon(data []byte, entry string) error {
  return nil
 }
 
-func VerifyStashBytes(archive []byte) (int, string, error) {
-	if len(archive) == 0 || len(archive) > MaxStashBytes {
-		return 0, "", errors.New("invalid stash archive size")
-	}
-	gr, err := gzip.NewReader(bytes.NewReader(archive))
-	if err != nil {
-		return 0, "", fmt.Errorf("invalid stash gzip stream: %w", err)
-	}
-	defer gr.Close()
-	tr := tar.NewReader(io.LimitReader(gr, MaxStashBytes*2))
-	files := 0
-	hasManifest := false
-	hasNoqeriSource := false
-	for {
-		hdr, err := tr.Next()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return 0, "", fmt.Errorf("invalid stash tar entry: %w", err)
-		}
-		if strings.Contains(hdr.Name, "..") || strings.HasPrefix(hdr.Name, "/") {
-			return 0, "", errors.New("unsafe path in stash archive")
-		}
-		if hdr.Name == "project.nqon" { hasManifest = true }
-		if strings.HasSuffix(hdr.Name, ".noqeri") { hasNoqeriSource = true }
-		files++
-		if files > MaxStashFiles {
-			return 0, "", errors.New("too many files in stash")
-		}
-	}
-	if files == 0 { return 0, "", errors.New("empty stash archive") }
-	if !hasManifest { return 0, "", errors.New("stash must contain project.nqon") }
-	if !hasNoqeriSource { return 0, "", errors.New("stash must contain Noqeri source (.noqeri)") }
-	sum := sha256.Sum256(archive)
-	return files, "sha256:" + hex.EncodeToString(sum[:]), nil
+func VerifyStashBytes(archive []byte) (int,string,error) {
+ n,h,_,err:=inspectStashBytes(archive);return n,h,err
+}
+func inspectStashBytes(archive []byte) (int,string,string,error) {
+ fail:=func(msg string)(int,string,string,error){return 0,"","",errors.New(msg)}
+ if len(archive)==0||len(archive)>MaxStashBytes{return fail("invalid stash archive size")}
+ gr,err:=gzip.NewReader(bytes.NewReader(archive));if err!=nil{return fail("invalid gzip stream")};defer gr.Close()
+ tr:=tar.NewReader(io.LimitReader(gr,MaxStashBytes*2+1024*1024))
+ names:=map[string]bool{};files:=0;total:=int64(0);entry:=""
+ for {
+   hdr,err:=tr.Next();if err==io.EOF{break};if err!=nil{return fail("invalid tar")}
+   name:=hdr.Name
+   if name==""||path.Clean(name)!=name||strings.HasPrefix(name,"/")||strings.HasPrefix(name,"../")||strings.ContainsAny(name,"\\:")||name==".."||names[name]{return fail("unsafe or duplicate archive path")}
+   if hdr.Typeflag!=tar.TypeReg&&hdr.Typeflag!=tar.TypeRegA{return fail("archive must contain regular files only")}
+   if hdr.Size<0||hdr.Size>MaxStashBytes||total>MaxStashBytes*2-hdr.Size{return fail("archive expansion exceeds limit")}
+   total+=hdr.Size;files++;if files>MaxStashFiles{return fail("too many files")}
+   names[name]=true
+   if name=="project.nqon" {
+     if hdr.Size>65536{return fail("manifest too large")}
+     raw,e:=io.ReadAll(tr);if e!=nil{return fail("manifest unreadable")}
+     m:=regexp.MustCompile(`(?m)^\s*entry\s*=\s*"([^"]+\.noqeri)"\s*$`).FindAllStringSubmatch(string(raw),-1)
+     if len(m)!=1{return fail("manifest must declare exactly one source entry")};entry=m[0][1]
+     if e=validateProjectNqon(raw,entry);e!=nil{return fail(e.Error())}
+   }
+ }
+ if files==0||entry==""||!names[entry]{return fail("manifest entry missing")}
+ sum:=sha256.Sum256(archive);return files,"sha256:"+hex.EncodeToString(sum[:]),entry,nil
 }

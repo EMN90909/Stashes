@@ -16,19 +16,13 @@ func (s *Store) UserPackages(authID string) []*Package {
 func (s *Store) UpdatePackageMetadata(authID, ns, name, newName, description, version string) (*Package,error) {
   s.mu.Lock(); defer s.mu.Unlock()
   key:=ns+"/"+name; p,ok:=s.packages[key]; if !ok || p.OwnerAuthID!=authID { return nil,fmt.Errorf("package not found or not owned by this account") }
-  if strings.TrimSpace(newName)!="" && newName!=name {
-    newName=strings.ToLower(strings.TrimSpace(newName)); if !validIdent.MatchString(newName){return nil,fmt.Errorf("invalid package name")}
-    if _,exists:=s.packages[ns+"/"+newName]; exists{return nil,fmt.Errorf("package name already exists")}
-    delete(s.packages,key); p.Name=newName; key=ns+"/"+newName
-  }
-  if strings.TrimSpace(description)!="" { p.Description=strings.TrimSpace(description) }
-  if strings.TrimSpace(version)!="" && version!=p.LatestVersion {
-    if len(p.Releases)!=1 { return nil,fmt.Errorf("version editing is only available before a package has multiple releases") }
-    p.Releases[0].Version=strings.TrimSpace(version); p.LatestVersion=p.Releases[0].Version
-  }
+  if strings.TrimSpace(newName)!="" && newName!=name {return nil,ErrImmutableRelease}
+  if strings.TrimSpace(version)!="" && version!=p.LatestVersion {return nil,ErrImmutableRelease}
+  cp0:=*p;p=&cp0
+  if strings.TrimSpace(description)!="" {p.Description=strings.TrimSpace(description)}
   p.UpdatedAt=nowUTC()
-  s.packages[key]=p; _=s.saveLocked()
-  if s.neonDB!=nil { if err:=s.updateNeonMetadata(authID,ns,name,p); err!=nil{return nil,err} }
+  if s.neonDB!=nil {if err:=s.updateNeonMetadata(authID,ns,name,p);err!=nil{return nil,err}}
+  s.packages[key]=p; if s.neonDB==nil {if err:=s.saveLocked();err!=nil{return nil,err}}
   cp:=*p; return &cp,nil
 }
 func nowUTC() string { return time.Now().UTC().Format(time.RFC3339) }
