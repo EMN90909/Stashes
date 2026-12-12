@@ -19,3 +19,37 @@ jobs:
           cache: false
       - run: go mod tidy
       - run: go test -race ./...
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: qualification-only
+          POSTGRES_DB: stashes_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: false
+      - run: go mod tidy
+      - name: Initialize isolated database schema
+        env:
+          PGPASSWORD: qualification-only
+        run: |
+          psql -h localhost -U postgres -d stashes_test -v ON_ERROR_STOP=1 -f migrations/010_stashes_neon.sql
+          psql -h localhost -U postgres -d stashes_test -v ON_ERROR_STOP=1 -f migrations/011_auth_ownership.sql
+      - name: Verify transaction and immutable bytes
+        env:
+          STASHES_TEST_POSTGRES: '1'
+          NEONBASE_DATABASE_URL: postgres://postgres:qualification-only@localhost:5432/stashes_test?sslmode=disable
+        run: go test -race ./internal/stashes -run '^TestNeonImmutableRelease$' -v
