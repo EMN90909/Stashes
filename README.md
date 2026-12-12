@@ -24,7 +24,7 @@ package has a namespace/name coordinate, immutable semantic versions, a
 content digest, dependency metadata, yanking, search, and deterministic `.ndl`
 downloads. The wire contract is `nodules-v1` and the package format is `ndl-1`.
 
-The Stashes source catalog includes `noqeri/tern@0.3.0`, `noqeri/rill@0.1.0`, `noqeri/spool@0.1.0`, `noqeri/scurry@1.0.0`, `noqeri/noqlx@1.0.0`, and `noqeri/components@0.3.0`. Earlier immutable releases are retained. See [native library imports](docs/native-library-imports.md) for source provenance and qualification boundaries.
+The Stashes source catalog includes `noqeri/tern@0.3.0`, `noqeri/rill@0.1.0`, `noqeri/spool@0.1.0`, `noqeri/scurry@1.0.0`, `noqeri/noqlx@1.0.0`, and `noqeri/components@0.4.0`. Earlier immutable releases are retained. See [native library imports](docs/native-library-imports.md) for source provenance and qualification boundaries.
 
 ## Run locally
 

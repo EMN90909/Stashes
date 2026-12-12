@@ -42,6 +42,14 @@
           "entry": "src/components.noqeri",
           "downloads": 0,
           "yanked": false
+        },
+        {
+          "version": "0.4.0",
+          "archive": "distribution/noqeri-components-0.4.0.stash",
+          "archiveIntegrity": "sha256:e8fb2e1b84b194c0fe3650d53d16305f3c0aba9edd9d60a711ff16798cfacb7b",
+          "entry": "src/components.noqeri",
+          "downloads": 0,
+          "yanked": false
         }
       ]
     },

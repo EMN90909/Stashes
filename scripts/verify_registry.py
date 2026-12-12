@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the committed public Stashes catalog and every immutable .ndl file."""
+"""Verify the committed public Stashes catalog and immutable .ndl/.stash files."""
 from __future__ import annotations
 
 import hashlib
@@ -72,7 +72,9 @@ def main() -> int:
             value = version.get("version", "")
             if not VERSION.fullmatch(value):
                 fail(f"invalid version: {namespace}/{name}@{value}")
-            archive_name = f"distribution/noqeri-{name}-{value}.ndl"
+            declared_archive = version.get("archive", "")
+            suffix = ".stash" if declared_archive.endswith(".stash") else ".ndl"
+            archive_name = f"distribution/noqeri-{name}-{value}{suffix}"
             if version.get("archive") != archive_name or not ENTRY.fullmatch(version.get("entry", "")):
                 fail(f"invalid archive metadata for {namespace}/{name}@{value}")
             archive = ROOT / archive_name
@@ -92,7 +94,7 @@ def main() -> int:
             fail(f"release metadata differs from index: {key}")
     if len(releases.get("releases", [])) != version_count:
         fail("release catalog does not cover every indexed version")
-    print(f"registry verified: {package_count} packages, {version_count} releases, all .ndl hashes and paths valid")
+    print(f"registry verified: {package_count} packages, {version_count} releases, all archive hashes and paths valid")
     return 0
 
 
