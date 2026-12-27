@@ -11,7 +11,7 @@ Stashes is the new name for Nodules, Noqeri's package registry. This is a brandi
 - The native server is written in Noqeri under `src/`; no Go or JavaScript server is part of the production path.
 - Anonymous GET and HEAD are served by the public deployment; authenticated publish is handled by the private Stashes adapter.
 - registry/index.json is the committed catalog. Only releases with verified sha256 integrity and safe .ndl paths are loaded.
-- .ndl is a deterministic gzip-compressed tar archive containing package.noqeri, .noqeri source, docs, and tests.
+- New `.ndl` files are deterministic gzip-compressed ustar archives containing `nodules.toml` as the package header, `package.noqeri` as the compiler manifest, and the selected `.noqeri` source, docs, and tests. Previously released headerless `.ndl` archives remain downloadable for compatibility.
 - /v1/search, package metadata, versions, advisory metadata, and archive downloads are available to SDK and CLI clients.
 - Yanked releases disappear from public metadata and downloads.
 - `python3 scripts/verify_registry.py` verifies every committed `.ndl` archive,
