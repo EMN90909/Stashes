@@ -4,6 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Stashes — Noqeri Package Registry</title>
+  <meta name="description" content="Discover, install and publish Noqeri libraries. Browse .stash packages, versions, licenses and SHA-256 integrity hashes.">
+  <link rel="canonical" href="https://stashes.noethric.xyz/">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Stashes">
+  <meta property="og:title" content="Stashes — Noqeri Package Registry">
+  <meta property="og:description" content="Discover, install and publish Noqeri libraries. Browse .stash packages, versions, licenses and SHA-256 integrity hashes.">
+  <meta property="og:url" content="https://stashes.noethric.xyz/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Stashes — Noqeri Package Registry">
+  <meta name="twitter:description" content="Discover, install and publish Noqeri libraries. Browse .stash packages, versions, licenses and SHA-256 integrity hashes.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stashes.noethric.xyz/#website","name":"Stashes","alternateName":"Noqeri Package Registry","url":"https://stashes.noethric.xyz/","description":"Open-source package registry for the Noqeri programming language."},{"@type":"WebApplication","name":"Stashes","url":"https://stashes.noethric.xyz/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":"Discover, install and publish Noqeri libraries as .stash archives.","sameAs":["https://github.com/EMN90909/Stashes"],"isPartOf":{"@id":"https://stashes.noethric.xyz/#website"}}]}</script>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/favicon.svg" />
   <link rel="stylesheet" href="/assets/stashes.css" />
@@ -20,6 +32,8 @@
         <nav class="stashes-nav-links">
           <a href="/" aria-current="page">Browse</a>
           <a href="/publish">Publish</a>
+          <a href="/about">About</a>
+          <a href="/catalog">Catalog</a>
           <a href="https://github.com/EMN90909/Stashes" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </nav>
         <div id="nav-auth" class="stashes-nav-auth"></div>
@@ -75,7 +89,7 @@
               </select>
             </div>
           </div>
-          <div id="registry-results" class="registry-results"></div>
+          <div id="registry-results" class="registry-results"><p>Browse the <a href="/catalog">complete Noqeri package catalog</a> for package descriptions, releases and installation commands.</p></div>
           <nav id="registry-pagination" class="registry-pagination" aria-label="Package pages"></nav>
         </div>
         <aside id="registry-details" class="registry-details">

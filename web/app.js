@@ -179,6 +179,7 @@
         <pre class="registry-command-code">${esc(rel.archive_integrity || '')}\n${rel.bytes || 0} bytes · ${rel.files || 0} files</pre>
       </div>
       <div class="registry-detail-links">
+        <a href="/package/${encodeURIComponent(pkg.namespace)}/${encodeURIComponent(pkg.name)}">Permanent package page ↗</a>
         <a href="${dl}">Download .stash ↓</a>
         ${pkg.repository_url ? `<a href="${esc(pkg.repository_url)}" target="_blank" rel="noopener noreferrer">Source Repo ↗</a>` : ''}
       </div>`;

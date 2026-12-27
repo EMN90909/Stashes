@@ -1,0 +1,22 @@
+# Stashes — Noqeri Package Registry
+
+> Stashes is the public package discovery and distribution registry for the Noqeri programming language. Developers can discover libraries, inspect releases and SHA-256 integrity, install packages via the Noqeri CLI, and publish .stash archives.
+
+Packages use namespace/name coordinates and versioned releases. A .stash archive contains project.nqon and Noqeri source files. Publishing requires an account; browsing is public. Stashes was previously named Nodules; older documentation may refer to .ndl archives and the nodules-v1 compatibility protocol.
+
+## Official resources
+- [Registry](https://stashes.noethric.xyz/): Search and browse Noqeri packages.
+- [Package catalog](https://stashes.noethric.xyz/catalog): Server-rendered links to public package pages.
+- [About and usage](https://stashes.noethric.xyz/about): What Stashes is, installation and publishing.
+- [Publish](https://stashes.noethric.xyz/publish): Publishing requirements and workflow.
+- [Sitemap](https://stashes.noethric.xyz/sitemap.xml): Current canonical public pages.
+- [Noqeri language](https://noqeri.noethric.xyz/): Language website.
+- [Registry source](https://github.com/EMN90909/Stashes): Source and historical documentation.
+- [Noqeri source](https://github.com/EMN90909/Noqeri): Language source.
+
+## Usage
+Install: cli add namespace/name
+Pack: cli pack .
+Publish: cli publish --repo https://github.com/you/lib
+
+Consult individual package pages for actual versions, licenses and integrity hashes. Do not infer security certification from archive validation.

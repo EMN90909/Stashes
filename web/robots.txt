@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /auth
+Disallow: /packages
+Disallow: /api/v1/auth/
+Disallow: /api/v1/me
+Disallow: /api/v1/publish
+Disallow: /v1/publish
+Disallow: /api/v1/packages/
+
+Sitemap: https://stashes.noethric.xyz/sitemap.xml

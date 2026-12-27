@@ -34,6 +34,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) routes() {
+	s.discoveryRoutes()
 	s.mux.HandleFunc("/health", s.handleHealth)
 	s.mux.HandleFunc("GET /BingSiteAuth.xml", func(w http.ResponseWriter, r *http.Request) { s.serveWebFile(w, "BingSiteAuth.xml", "application/xml; charset=utf-8") })
 	s.mux.HandleFunc("/", s.handleIndex)
