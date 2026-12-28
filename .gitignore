@@ -1,0 +1,7 @@
+# Local environment files pulled by Neon CLI
+.env
+.env.local
+.env.*.local
+
+# Node tooling
+node_modules/
