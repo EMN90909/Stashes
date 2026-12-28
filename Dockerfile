@@ -1,3 +1,14 @@
+# syntax=docker/dockerfile:1.7
+
+FROM node:22-bookworm-slim AS neon-storage-build
+WORKDIR /app
+COPY neon.ts ./neon.ts
+COPY scripts/neon-storage-smoke.mjs ./scripts/neon-storage-smoke.mjs
+COPY scripts/render-neon-storage-build.sh ./scripts/render-neon-storage-build.sh
+RUN chmod +x ./scripts/render-neon-storage-build.sh
+RUN --mount=type=secret,id=neon_api_key,dst=/run/secrets/neon_api_key,required=false \
+    ./scripts/render-neon-storage-build.sh
+
 FROM ubuntu:24.04 AS auth-view
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3 libstdc++6 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
